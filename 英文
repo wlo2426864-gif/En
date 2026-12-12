@@ -1,0 +1,2046 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>自然發音勇者傳說：拯救公主大冒險</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans TC', 'Fredoka', sans-serif;
+      background: radial-gradient(circle at top, #1e1b4b 0%, #0f172a 55%, #020617 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-en { font-family: 'Fredoka', 'Noto Sans TC', sans-serif; }
+    .font-kk { font-family: 'JetBrains Mono', monospace; }
+
+    /* 奇幻深色面板 & 羊皮紙解析魔法書 */
+    .rpg-panel {
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.96) 0%, rgba(15, 23, 42, 0.98) 100%);
+      border: 2px solid #475569;
+      box-shadow: 0 14px 32px -6px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .parchment-panel {
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+      color: #451a03;
+      border: 3px solid #d97706;
+      box-shadow: 0 14px 32px -6px rgba(217, 119, 6, 0.35);
+    }
+    .vocab-side-card {
+      background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);
+      color: #0c4a6e;
+      border: 3px solid #0284c7;
+      box-shadow: 0 14px 32px -6px rgba(2, 132, 199, 0.3);
+    }
+
+    /* 茱莉英語 Julie English 三色字母標記（僅於答題結束後顯示） */
+    .c-vowel { color: #dc2626; font-weight: 800; }      /* 母音：紅色 */
+    .c-voiced { color: #2563eb; font-weight: 700; }     /* 有聲子音：藍色 */
+    .c-voiceless { color: #7c3aed; font-weight: 700; }  /* 無聲子音：紫色 */
+
+    /* 3D 立方體自動骰子 */
+    .dice-scene {
+      perspective: 600px;
+      width: 82px;
+      height: 82px;
+    }
+    .dice-cube {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.2, 0.85, 0.3, 1.15);
+    }
+    @keyframes spinDice3D {
+      0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1); }
+      25% { transform: rotateX(180deg) rotateY(90deg) rotateZ(45deg) scale(1.18) translateY(-10px); }
+      50% { transform: rotateX(360deg) rotateY(180deg) rotateZ(90deg) scale(0.95); }
+      75% { transform: rotateX(540deg) rotateY(270deg) rotateZ(135deg) scale(1.15) translateY(-8px); }
+      100% { transform: rotateX(720deg) rotateY(360deg) rotateZ(180deg) scale(1); }
+    }
+    .dice-rolling {
+      animation: spinDice3D 0.52s linear infinite;
+    }
+    .dice-face {
+      position: absolute;
+      width: 82px;
+      height: 82px;
+      background: linear-gradient(145deg, #ffffff, #e2e8f0);
+      border: 3px solid #f59e0b;
+      border-radius: 18px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 11px;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.12);
+    }
+    .pip {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: #0f172a;
+      align-self: center;
+      justify-self: center;
+    }
+    .pip-red { background: #dc2626; width: 17px; height: 17px; }
+    .face-1 { transform: rotateY(0deg) translateZ(41px); }
+    .face-2 { transform: rotateY(90deg) translateZ(41px); }
+    .face-3 { transform: rotateX(90deg) translateZ(41px); }
+    .face-4 { transform: rotateX(-90deg) translateZ(41px); }
+    .face-5 { transform: rotateY(-90deg) translateZ(41px); }
+    .face-6 { transform: rotateY(180deg) translateZ(41px); }
+
+    /* 角色與戰鬥動畫 */
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-bob { animation: floatBob 2s ease-in-out infinite; }
+
+    @keyframes heroSlash {
+      0% { transform: translateX(0) scale(1); }
+      40% { transform: translateX(42px) scale(1.22) rotate(8deg); }
+      100% { transform: translateX(0) scale(1) rotate(0deg); }
+    }
+    .animate-slash { animation: heroSlash 0.45s ease-out; }
+
+    @keyframes monsterHit {
+      0%, 100% { transform: translateX(0); filter: brightness(1); }
+      20% { transform: translateX(-12px) rotate(-6deg); filter: brightness(2.2) saturate(2); }
+      45% { transform: translateX(12px) rotate(6deg); }
+      70% { transform: translateX(-8px); }
+    }
+    .animate-hit { animation: monsterHit 0.48s ease-out; }
+
+    @keyframes popFloat {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.75); }
+      35% { opacity: 1; transform: translate(-50%, -22px) scale(1.25); }
+      100% { opacity: 0; transform: translate(-50%, -52px) scale(1); }
+    }
+    .animate-pop { animation: popFloat 0.95s ease-out forwards; }
+
+    /* 勝利彩帶 */
+    @keyframes confettiFall {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0.75; }
+    }
+    .confetti {
+      position: fixed;
+      top: -12px;
+      width: 10px;
+      height: 16px;
+      z-index: 60;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-400 selection:text-slate-950">
+
+  <!-- ==================== 頂部勇者冒險狀態列 ==================== -->
+  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800 px-3 sm:px-6 py-2.5">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- 標題 -->
+      <div class="flex items-center gap-2.5">
+        <span class="text-2xl sm:text-3xl">⚔️</span>
+        <div>
+          <h1 class="text-sm sm:text-lg font-black text-amber-400 tracking-wide leading-tight">
+            自然發音勇者傳說：拯救公主大冒險
+          </h1>
+          <p class="text-[11px] text-slate-400 hidden sm:block">安東尼英語實驗室 × 茱莉英語 Julie English 雙師自然發音系統</p>
+        </div>
+      </div>
+
+      <!-- 冒險進行中 HUD -->
+      <div id="hudStatsBar" class="hidden flex items-center gap-2 sm:gap-3">
+        <!-- 勇者 3 顆愛心 HP -->
+        <div class="flex items-center gap-1 bg-slate-900 border border-slate-700 px-2.5 py-1 rounded-full">
+          <span class="text-[11px] font-black text-slate-400 mr-0.5">HP</span>
+          <span id="hudHearts" class="text-sm sm:text-base tracking-tighter">❤️❤️❤️</span>
+        </div>
+
+        <!-- 目前格數 (0/20) -->
+        <div class="flex items-center gap-1 bg-slate-900 border border-slate-700 px-2.5 py-1 rounded-full text-xs sm:text-sm font-black">
+          <span>🏰</span>
+          <span id="hudStep" class="text-emerald-400">0 / 20 格</span>
+        </div>
+
+        <!-- 連擊徽章 -->
+        <div id="hudCombo" class="hidden items-center gap-1 bg-amber-500/20 border border-amber-400/50 text-amber-300 px-2.5 py-1 rounded-full text-xs font-black">
+          <span>⚡</span>
+          <span id="hudComboText">2 連擊</span>
+        </div>
+      </div>
+
+      <!-- 右側音效與主選單按鈕 -->
+      <div class="flex items-center gap-1.5">
+        <button id="soundToggleBtn" onclick="toggleAudioMute()" title="切換遊戲音效"
+          class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm transition active:scale-95">
+          🔊
+        </button>
+        <button id="returnMenuBtn" onclick="goBackToMenu()" title="返回規則選單"
+          class="hidden px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-300 transition active:scale-95">
+          🏠 選單
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+    <!-- ==================== 畫面 1：標題與出題規則模式選擇 ==================== -->
+    <section id="titleScreen" class="space-y-5">
+      <div class="rpg-panel rounded-3xl p-5 sm:p-8 text-center relative overflow-hidden">
+        <div class="absolute inset-0 opacity-20 pointer-events-none bg-[radial-gradient(circle_at_center,#f59e0b_0%,transparent_68%)]"></div>
+
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-black mb-3">
+          <span>👑 傳統拯救公主奇幻 RPG × 初學者自然發音特訓</span>
+        </div>
+
+        <h2 class="text-2xl sm:text-4xl font-black text-white mb-3 tracking-tight">
+          勇者啟程！打敗黑暗魔王救出公主
+        </h2>
+
+        <!-- 角色舞台 -->
+        <div class="flex items-center justify-center gap-4 sm:gap-8 my-4 py-3.5 px-4 rounded-2xl bg-slate-950/65 border border-slate-700/80 max-w-lg mx-auto">
+          <div class="text-center">
+            <div class="text-4xl sm:text-5xl animate-bob">🛡️</div>
+            <div class="text-xs font-black text-emerald-400 mt-1">見習勇者</div>
+            <div class="text-[10px] text-slate-400">HP 3/3</div>
+          </div>
+          <div class="text-amber-400 font-black text-xs sm:text-sm">
+            🎲 自動擲骰<br />前進 20 格 ➔
+          </div>
+          <div class="text-center">
+            <div class="text-4xl sm:text-5xl animate-bob" style="animation-delay:0.35s;">👿</div>
+            <div class="text-xs font-black text-rose-400 mt-1">黑暗魔王</div>
+            <div class="text-[10px] text-slate-400">HP 3/3</div>
+          </div>
+          <div class="text-center">
+            <div class="text-4xl sm:text-5xl animate-bob" style="animation-delay:0.7s;">👸</div>
+            <div class="text-xs font-black text-amber-300 mt-1">受困公主</div>
+            <div class="text-[10px] text-slate-400">等待救援</div>
+          </div>
+        </div>
+
+        <p class="text-slate-300 text-xs sm:text-sm max-w-2xl mx-auto leading-relaxed">
+          黑暗魔王將公主囚禁在距離新手村 <span class="text-amber-400 font-bold">20 格</span> 遠的黑暗魔王城！
+          系統每回合會<span class="text-emerald-400 font-bold">自動為你擲骰前進</span>，遭遇魔物時每次只出 <span class="text-sky-400 font-bold">1 題自然發音選擇題</span>。
+          <strong>作答前不標示任何註解與翻譯</strong>，答題結束後立刻展開雙欄解析魔法書，並在旁邊附上<strong>封裝科技廠或生活日常常用單字</strong>！
+        </p>
+      </div>
+
+      <!-- 出題規則路線選擇 -->
+      <div class="rpg-panel rounded-3xl p-5 sm:p-6 space-y-4">
+        <div>
+          <h3 class="text-lg sm:text-xl font-black text-amber-300 flex items-center gap-2">
+            <span>🗺️</span> 選擇你的自然發音冒險路線（內建 28 題全規則題庫）
+          </h3>
+          <p class="text-xs text-slate-400 mt-0.5">預設「全規則依序冒險」會依照五大發音階段循序出題，也可以針對單一弱點規則特訓：</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="routeSelectorGrid">
+          <!-- 由 JS 動態產生 6 個路線選項 -->
+        </div>
+
+        <div class="pt-3 text-center">
+          <button onclick="startAdventure()"
+            class="w-full sm:w-auto px-9 py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-lg sm:text-xl shadow-lg shadow-amber-500/30 transition transform hover:-translate-y-0.5 active:scale-95 cursor-pointer">
+            🎲 踏上拯救公主冒險！
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 畫面 2：冒險地圖、自動擲骰與戰鬥畫面 ==================== -->
+    <section id="gameScreen" class="hidden space-y-4">
+
+      <!-- 20 格五大自然發音規則分區進度地圖 -->
+      <div class="rpg-panel rounded-3xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <span id="zoneRuleBadge" class="inline-block px-3 py-0.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-black">
+              🏘️ 第 0 格：新手村廣場
+            </span>
+            <h3 id="zoneDescription" class="text-sm sm:text-base font-black text-white mt-1">
+              準備出發前往黑暗魔王城！
+            </h3>
+          </div>
+          <div class="text-right text-xs text-slate-400">
+            <div>路線：<span id="activeRouteName" class="text-amber-300 font-bold">全規則依序冒險</span></div>
+            <div>已擊退魔物：<span id="defeatedStat" class="text-emerald-400 font-bold">0</span> 隻</div>
+          </div>
+        </div>
+
+        <!-- 0 ~ 20 格視覺化地圖 -->
+        <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-2.5 sm:p-3">
+          <div id="boardCells" class="grid grid-cols-7 sm:grid-cols-11 gap-1.5">
+            <!-- 由 JS 動態產生 21 格 -->
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-1 text-[10px] sm:text-[11px] text-slate-400 mt-2.5 px-1">
+            <span>1️⃣ 1-4格：個別字母短音</span>
+            <span>2️⃣ 5-8格：雙母音與複合母音</span>
+            <span>3️⃣ 9-12格：長母音 Magic E</span>
+            <span>4️⃣ 13-16格：母音碰 w 與 r</span>
+            <span>5️⃣ 17-20格：雙子音與三子音 🏰</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 階段 A：全自動擲骰移動展示面板 -->
+      <div id="diceRollPanel" class="rpg-panel rounded-3xl p-5 sm:p-7 text-center space-y-4">
+        <div class="flex items-center justify-center gap-6 sm:gap-10 py-1">
+          <div class="text-center">
+            <div class="text-5xl sm:text-6xl animate-bob">🛡️</div>
+            <div class="text-xs font-black text-emerald-400 mt-1">見習勇者</div>
+          </div>
+
+          <!-- 3D 立方體骰子 -->
+          <div class="flex flex-col items-center gap-2">
+            <div class="dice-scene">
+              <div id="diceCube" class="dice-cube">
+                <div class="dice-face face-1">
+                  <span></span><span></span><span></span>
+                  <span></span><span class="pip pip-red"></span><span></span>
+                  <span></span><span></span><span></span>
+                </div>
+                <div class="dice-face face-2">
+                  <span class="pip"></span><span></span><span></span>
+                  <span></span><span></span><span></span>
+                  <span></span><span></span><span class="pip"></span>
+                </div>
+                <div class="dice-face face-3">
+                  <span class="pip"></span><span></span><span></span>
+                  <span></span><span class="pip"></span><span></span>
+                  <span></span><span></span><span class="pip"></span>
+                </div>
+                <div class="dice-face face-4">
+                  <span class="pip"></span><span></span><span class="pip"></span>
+                  <span></span><span></span><span></span>
+                  <span class="pip"></span><span></span><span class="pip"></span>
+                </div>
+                <div class="dice-face face-5">
+                  <span class="pip"></span><span></span><span class="pip"></span>
+                  <span></span><span class="pip"></span><span></span>
+                  <span class="pip"></span><span></span><span class="pip"></span>
+                </div>
+                <div class="dice-face face-6">
+                  <span class="pip"></span><span></span><span class="pip"></span>
+                  <span class="pip"></span><span></span><span class="pip"></span>
+                  <span class="pip"></span><span></span><span class="pip"></span>
+                </div>
+              </div>
+            </div>
+            <span id="diceBadgeText" class="px-3 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-black">
+              🎲 系統自動擲骰中...
+            </span>
+          </div>
+        </div>
+
+        <p id="diceStatusText" class="text-sm sm:text-base font-bold text-slate-200 max-w-lg mx-auto">
+          命運的 3D 骰子正在自動滾動，決定勇者前進的步數...
+        </p>
+
+        <!-- 隨機寶箱回復事件橫幅 -->
+        <div id="chestHealBanner" class="hidden max-w-md mx-auto rounded-2xl bg-amber-500/20 border-2 border-amber-400 p-3 text-amber-200 text-xs sm:text-sm font-black">
+          🎁 發現冒險補給寶箱！勇者回復 1 顆愛心 ❤️！緊接著前方出現了守衛魔物！
+        </div>
+      </div>
+
+      <!-- 階段 B：戰鬥出題與答題後雙欄解析區 -->
+      <div id="battlePanel" class="hidden space-y-4">
+        <!-- 戰鬥舞台與純淨單選題卡片 -->
+        <div class="rpg-panel rounded-3xl p-4 sm:p-6 relative overflow-hidden">
+
+          <!-- 黑暗魔王血量條 (第 20 格 Boss 戰顯示) -->
+          <div id="bossHpContainer" class="hidden mb-4 rounded-2xl bg-rose-950/80 border-2 border-rose-500/60 p-3">
+            <div class="flex items-center justify-between text-xs sm:text-sm font-black text-rose-300 mb-1.5">
+              <span>👿 最終決戰：黑暗魔王 (Dark Lord)</span>
+              <span id="bossHpText">魔王生命值：❤️❤️❤️ (3 / 3)</span>
+            </div>
+            <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-rose-500/40">
+              <div id="bossHpFill" class="h-full bg-gradient-to-r from-rose-600 via-red-500 to-amber-500 transition-all duration-500" style="width: 100%;"></div>
+            </div>
+          </div>
+
+          <!-- 勇者 vs 魔物 對決舞台 -->
+          <div class="flex items-center justify-around py-3 px-2 rounded-2xl bg-slate-950/75 border border-slate-800 relative">
+            <div class="text-center relative">
+              <div id="heroSprite" class="text-5xl sm:text-6xl transition-transform">🛡️</div>
+              <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-black">
+                見習勇者
+              </span>
+              <div id="heroPopText" class="hidden absolute -top-3 left-1/2 font-black text-rose-400 text-lg whitespace-nowrap pointer-events-none">
+                -1 ❤️
+              </div>
+            </div>
+
+            <div class="text-center">
+              <div class="text-[11px] font-black text-amber-400 tracking-widest">BATTLE</div>
+              <div class="text-2xl my-0.5">⚔️</div>
+              <div id="roundIndicator" class="text-xs font-bold text-slate-400">第 1 題</div>
+            </div>
+
+            <div class="text-center relative">
+              <div id="monsterSprite" class="text-5xl sm:text-6xl animate-bob">🟢</div>
+              <span id="monsterNameBadge" class="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-xs font-black">
+                短母音史萊姆
+              </span>
+              <div id="monsterPopText" class="hidden absolute -top-3 left-1/2 font-black text-amber-300 text-lg whitespace-nowrap pointer-events-none">
+                -1 HP!
+              </div>
+            </div>
+          </div>
+
+          <!-- 題目區（作答前：純中文題幹 + 4 個純英文單字按鈕，絕對零註解、零翻譯、零三色標記） -->
+          <div class="mt-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 text-xs font-black">
+                🎯 自然發音試煉（每次 1 題）
+              </span>
+              <span id="noHintNotice" class="text-[11px] text-slate-400">
+                作答前不顯示翻譯、音標與註解，請憑自然發音規則作答！
+              </span>
+            </div>
+
+            <h4 id="questionPromptText" class="text-lg sm:text-xl font-black text-white leading-snug">
+              題目載入中...
+            </h4>
+
+            <div id="optionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <!-- 由 JS 動態產生 A, B, C, D 純英文單字選項 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== 階段 C：答題結束後的「整題完整解析雙欄區塊」 ==================== -->
+        <div id="postAnswerAnalysisSection" class="hidden space-y-4">
+          <!-- 答對/答錯戰鬥結果橫幅 -->
+          <div id="battleResultBanner" class="rounded-2xl p-4 border-2 flex items-center gap-3">
+            <span id="resultEmoji" class="text-3xl sm:text-4xl">🎉</span>
+            <div>
+              <h4 id="resultHeadline" class="text-base sm:text-xl font-black">
+                答對了！勇者揮劍擊退魔物！
+              </h4>
+              <p id="resultSubline" class="text-xs sm:text-sm font-medium opacity-90">
+                下方已解鎖左側「整題自然發音解析」與右側「延伸實用單字卡」：
+              </p>
+            </div>
+          </div>
+
+          <!-- 雙欄並排佈局（電腦版左右並排 7:5 比例，手機版上下堆疊） -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+
+            <!-- 左側主欄（7 欄）：【整題自然發音解析】 -->
+            <div class="lg:col-span-7 parchment-panel rounded-3xl p-5 sm:p-6 flex flex-col justify-between space-y-4">
+              <div class="space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b-2 border-amber-600/25">
+                  <h5 class="text-base sm:text-lg font-black text-amber-950 flex items-center gap-2">
+                    <span>📜</span> 整題自然發音解析
+                  </h5>
+                  <span class="text-[11px] font-bold bg-white/85 px-2.5 py-0.5 rounded-full border border-amber-300 text-slate-700">
+                    茱莉三色：<span class="c-vowel">母音紅</span> / <span class="c-voiced">有聲藍</span> / <span class="c-voiceless">無聲紫</span>
+                  </span>
+                </div>
+
+                <!-- a. 核心自然發音規則與口訣 -->
+                <div class="bg-white/90 rounded-2xl p-4 border-2 border-amber-400/80 space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-black text-amber-800">💡 本題核心發音規則與口訣</span>
+                    <span id="analysisRuleCategoryTag" class="text-[11px] font-black px-2 py-0.5 rounded bg-amber-100 text-amber-900">
+                      規則分類
+                    </span>
+                  </div>
+                  <p id="analysisRuleText" class="text-xs sm:text-sm text-slate-900 font-bold leading-relaxed">
+                    發音規則說明...
+                  </p>
+                </div>
+
+                <!-- b. 逐一列出 A, B, C, D 四個選項的完整解析 -->
+                <div class="space-y-2">
+                  <div class="text-xs font-black text-amber-900">
+                    🔍 A、B、C、D 四個選項逐一拼讀與翻譯解析：
+                  </div>
+                  <div id="analysisOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <!-- 由 JS 動態產生 4 張選項解析卡 -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 右側並排欄（5 欄）：【延伸實用單字卡（封裝科技廠 / 日常生活）】 -->
+            <div class="lg:col-span-5 vocab-side-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between space-y-4">
+              <div class="space-y-4">
+                <div class="flex items-center justify-between gap-2 pb-2.5 border-b-2 border-sky-600/20">
+                  <h5 class="text-base sm:text-lg font-black text-sky-950 flex items-center gap-1.5">
+                    <span>✨</span> 延伸實用單字卡
+                  </h5>
+                  <span id="extDomainBadge" class="text-xs font-black px-3 py-1 rounded-full bg-sky-600 text-white shadow-xs">
+                    🏭 封裝科技廠常用
+                  </span>
+                </div>
+
+                <!-- 套用相同自然發音規則說明 -->
+                <div class="text-xs font-bold text-sky-800 bg-white/80 border border-sky-300 rounded-xl px-3 py-2">
+                  🔗 套用相同發音規則：<span id="extSameRuleLabel" class="font-black text-sky-950">短母音 i [ɪ]</span>
+                </div>
+
+                <!-- 單字三色拼讀 + KK 音標 + 中文翻譯 -->
+                <div class="bg-white/95 rounded-2xl p-4 border-2 border-sky-300 space-y-2 text-center shadow-xs">
+                  <div id="extWordColored" class="font-en text-3xl sm:text-4xl font-black tracking-wide">
+                    chip
+                  </div>
+                  <div class="flex items-center justify-center gap-2.5 flex-wrap">
+                    <span id="extWordKK" class="font-kk text-sm sm:text-base font-bold text-indigo-700">[tʃɪp]</span>
+                    <span class="text-slate-300">|</span>
+                    <span id="extWordZh" class="text-base sm:text-lg font-black text-slate-900">晶片</span>
+                  </div>
+                  <p id="extPhoneticTip" class="text-xs text-slate-600 font-medium pt-1">
+                    拼讀拆解說明
+                  </p>
+
+                  <!-- 單字正常與慢速語音按鈕 -->
+                  <div class="flex items-center justify-center gap-2 pt-2">
+                    <button type="button" id="extSpeakNormalBtn"
+                      class="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black transition active:scale-95 cursor-pointer">
+                      🔊 正常 (1.0x)
+                    </button>
+                    <button type="button" id="extSpeakSlowBtn"
+                      class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition active:scale-95 cursor-pointer">
+                      🐢 慢速拼讀 (0.65x)
+                    </button>
+                  </div>
+                </div>
+
+                <!-- 簡短實用的工廠或生活例句（附中文翻譯與語音朗讀） -->
+                <div class="bg-white/90 rounded-2xl p-4 border border-sky-300 space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-black text-sky-900">💬 實戰情境例句</span>
+                    <button type="button" id="extSpeakSentenceBtn"
+                      class="px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs font-black transition active:scale-95 cursor-pointer">
+                      🔊 朗讀例句
+                    </button>
+                  </div>
+                  <p id="extSentenceEn" class="font-en text-sm sm:text-base font-bold text-slate-900 leading-snug">
+                    Check the IC chip before bonding.
+                  </p>
+                  <p id="extSentenceZh" class="text-xs sm:text-sm text-slate-600 font-medium">
+                    在打線接合前先檢查這顆 IC 晶片。
+                  </p>
+                </div>
+              </div>
+
+              <div class="text-[11px] text-sky-800/80 text-center font-medium">
+                本延伸單字已自動收錄至你的「勇者冒險戰利品清單」！
+              </div>
+            </div>
+          </div>
+
+          <!-- 繼續冒險按鈕 -->
+          <div class="pt-2 text-center">
+            <button id="nextTurnActionBtn" onclick="proceedNextStep()"
+              class="w-full sm:w-auto px-9 py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-base sm:text-lg shadow-lg shadow-amber-500/30 transition transform hover:-translate-y-0.5 active:scale-95 cursor-pointer">
+              🎲 繼續冒險（自動擲骰前進）
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 階段 D：勇者營地補血站（當勇者 HP 歸零時觸發） -->
+      <div id="campHealPanel" class="hidden rpg-panel rounded-3xl p-6 sm:p-8 text-center space-y-4 border-rose-500/60">
+        <div class="text-5xl sm:text-6xl">⛺</div>
+        <h3 class="text-xl sm:text-2xl font-black text-rose-400">
+          勇者暫時力盡，退回冒險營地休息！
+        </h3>
+        <p class="text-sm text-slate-300 max-w-md mx-auto leading-relaxed">
+          沒關係！自然發音需要多聽多練習。在營地喝下精靈生命藥水補滿 <strong>3 顆愛心 ❤️❤️❤️</strong>，立即從第 <span id="campCurrentStep" class="text-amber-400 font-black">0</span> 格繼續挑戰！
+        </p>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+          <button onclick="healAtCamp()"
+            class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-base shadow-lg transition active:scale-95 cursor-pointer">
+            🧪 營地補滿 3 顆愛心繼續挑戰
+          </button>
+          <button onclick="startAdventure()"
+            class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-sm transition active:scale-95 cursor-pointer">
+            🔄 從第 0 格新手村重新開始
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 畫面 3：通關拯救公主勝利慶祝與總複習清單 ==================== -->
+    <section id="victoryScreen" class="hidden space-y-5">
+      <div class="rpg-panel rounded-3xl p-6 sm:p-9 text-center space-y-4 border-amber-400/70">
+        <div class="flex items-center justify-center gap-4 text-5xl sm:text-6xl py-1">
+          <span class="animate-bob">🛡️</span>
+          <span class="animate-bob" style="animation-delay:0.25s;">💖</span>
+          <span class="animate-bob" style="animation-delay:0.5s;">👸</span>
+        </div>
+
+        <div class="inline-block px-4 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-black">
+          🏆 MISSION COMPLETE • 黑暗魔王已被擊敗
+        </div>
+
+        <h2 class="text-2xl sm:text-4xl font-black text-amber-400">
+          恭喜勇者！打敗黑暗魔王並成功救出公主！
+        </h2>
+
+        <p class="text-slate-300 text-xs sm:text-sm max-w-xl mx-auto leading-relaxed">
+          你憑藉著紮實的自然發音拼讀實力，突破五大發音試煉區並擊碎黑暗魔王的 3 滴生命值，成功將公主安全護送回王國！
+        </p>
+
+        <!-- 戰績統計 -->
+        <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto bg-slate-950/80 border border-slate-800 rounded-2xl p-4">
+          <div>
+            <div class="text-xs text-slate-400">答對題數</div>
+            <div id="vicCorrectCount" class="font-en text-2xl font-black text-emerald-400 mt-0.5">0 / 0</div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">發音準確率</div>
+            <div id="vicAccuracy" class="font-en text-2xl font-black text-amber-400 mt-0.5">100%</div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">解鎖延伸單字</div>
+            <div id="vicVocabCount" class="font-en text-2xl font-black text-sky-400 mt-0.5">0 字</div>
+          </div>
+        </div>
+
+        <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button onclick="startAdventure()"
+            class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-base sm:text-lg shadow-lg transition active:scale-95 cursor-pointer">
+            🎲 重新開始新一輪冒險
+          </button>
+          <button onclick="goBackToMenu()"
+            class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-base transition active:scale-95 cursor-pointer">
+            🏠 返回規則選單
+          </button>
+        </div>
+      </div>
+
+      <!-- 本次冒險學到的所有自然發音規則與科技廠／生活單字總複習清單 -->
+      <div class="parchment-panel rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b-2 border-amber-600/25">
+          <h3 class="text-lg sm:text-xl font-black text-amber-950 flex items-center gap-2">
+            <span>📚</span> 本次冒險解鎖：自然發音規則與科技廠／生活單字總複習
+          </h3>
+          <span class="text-xs font-bold text-amber-800">點擊喇叭可隨時複習發音</span>
+        </div>
+
+        <div id="victoryReviewGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- 由 JS 動態產生本次冒險遭遇過的所有延伸單字與規則 -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. 茱莉英語 Julie English 三色字母標記器
+    //    母音紅色 (a, e, i, o, u)、有聲子音藍色、無聲子音紫色 (p, t, k, f, s, c, h, q, x)
+    //    ※ 嚴格規定：僅在答題結束後與總複習清單呼叫，作答前絕不使用！
+    // =========================================================================
+    const VOWELS = new Set(['a', 'e', 'i', 'o', 'u', 'A', 'E', 'I', 'O', 'U']);
+    const VOICELESS = new Set(['p', 't', 'k', 'f', 's', 'c', 'h', 'q', 'x', 'P', 'T', 'K', 'F', 'S', 'C', 'H', 'Q', 'X']);
+
+    function colorizePhonics(word) {
+      return word.split('').map(ch => {
+        if (!/[a-zA-Z]/.test(ch)) return ch;
+        if (VOWELS.has(ch)) return `<span class="c-vowel">${ch}</span>`;
+        if (VOICELESS.has(ch)) return `<span class="c-voiceless">${ch}</span>`;
+        return `<span class="c-voiced">${ch}</span>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 2. Web Audio API 奇幻音效 & Web Speech API 英語語音朗讀
+    // =========================================================================
+    let audioCtx = null;
+    let isMuted = false;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playSoundFx(type) {
+      if (isMuted) return;
+      const ctx = initAudio();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      if (type === 'dice') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(340 + Math.random() * 200, now);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        osc.start(now);
+        osc.stop(now + 0.07);
+      } else if (type === 'step') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(460, now);
+        osc.frequency.exponentialRampToValueAtTime(620, now + 0.09);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        osc.start(now);
+        osc.stop(now + 0.11);
+      } else if (type === 'heal') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(783.99, now + 0.12);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      } else if (type === 'hit') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.08);
+        osc.frequency.setValueAtTime(783.99, now + 0.16);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+        osc.start(now);
+        osc.stop(now + 0.38);
+      } else if (type === 'hurt') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(195, now);
+        osc.frequency.linearRampToValueAtTime(105, now + 0.28);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      } else if (type === 'victory') {
+        const chord = [523.25, 659.25, 783.99, 1046.5];
+        chord.forEach((f, idx) => {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = 'triangle';
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.frequency.setValueAtTime(f, now + idx * 0.13);
+          g.gain.setValueAtTime(0.2, now + idx * 0.13);
+          g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.13 + 0.45);
+          o.start(now + idx * 0.13);
+          o.stop(now + idx * 0.13 + 0.45);
+        });
+      }
+    }
+
+    function toggleAudioMute() {
+      isMuted = !isMuted;
+      document.getElementById('soundToggleBtn').textContent = isMuted ? '🔇' : '🔊';
+    }
+
+    function speakText(text, rate = 1.0, btnEl = null) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.rate = rate;
+      if (btnEl) {
+        const origHtml = btnEl.innerHTML;
+        btnEl.innerHTML = rate < 0.8 ? '🐢 拼讀中' : '🔊 朗讀中';
+        utter.onend = () => { btnEl.innerHTML = origHtml; };
+        utter.onerror = () => { btnEl.innerHTML = origHtml; };
+      }
+      window.speechSynthesis.speak(utter);
+    }
+
+    // =========================================================================
+    // 3. 五大優先自然發音規則題庫（28 題初學者精選題目，依序涵蓋所有規定規則）
+    //    zone 1 (1-4格): 個別字母發音（短母音 a, e, i, o, u 與硬/軟音 c, g）
+    //    zone 2 (5-8格): 雙母音與複合母音（ai/ay, ee/ea, oa/ow, oi/oy, ou/ow, oo, au/aw）
+    //    zone 3 (9-12格): 長母音（Magic E 魔法不發音 e：a_e, i_e, o_e, u_e）
+    //    zone 4 (13-16格): 母音碰到 w 與 r（ar, or, er/ir/ur, aw/ew/ow）
+    //    zone 5 (17-20格): 雙子音（sh, ch, th, ph, wh, st, sp, tr, bl, cl）與三子音（str, scr, spr, spl, thr）
+    // =========================================================================
+    const ADVENTURE_ROUTES = [
+      { id: 'all', title: '👑 全規則依序冒險（推薦）', desc: '依地圖 1→20 格順序，完整闖過五大自然發音規則試煉！', badge: '完整課程' },
+      { id: 'zone1', title: '1️⃣ 個別字母與短母音專區', desc: '短母音 a [æ]、e [ɛ]、i [ɪ]、o [ɑ]、u [ʌ] 與硬軟音 c / g', badge: '第 1 區' },
+      { id: 'zone2', title: '2️⃣ 雙母音與複合母音專區', desc: 'ai/ay、ee/ea、oa/ow、oi/oy、ou/ow、oo、au/aw 口訣', badge: '第 2 區' },
+      { id: 'zone3', title: '3️⃣ 長母音 Magic E 專區', desc: '字尾不發音 e 魔法：a_e、i_e、o_e、u_e 念字母本音', badge: '第 3 區' },
+      { id: 'zone4', title: '4️⃣ 母音碰到 w 與 r 專區', desc: '捲舌音 ar、or、er/ir/ur 與母音 + w（aw/ew/ow）', badge: '第 4 區' },
+      { id: 'zone5', title: '5️⃣ 雙子音與三子音專區', desc: 'sh、ch、th、ph、wh、sp/st 與三子音 str、scr、spr、thr', badge: '第 5 區' }
+    ];
+
+    const PHONICS_QUESTIONS = [
+      // ==================== 第一區（第 1～4 格）：個別字母發音 ====================
+      {
+        id: 'z1_1',
+        zone: 1,
+        ruleTag: '短母音 a [æ]',
+        prompt: '請選出母音發音與「cat」相同的單字：',
+        ruleExplanation: '短母音 a 口訣（茱莉英語）：嘴巴張大念「哎哎哎」[æ]（如 cat, bag, pad）。當單母音 a 夾在兩個子音中間且字尾沒有 e 時，固定發短母音 [æ]。',
+        options: [
+          { word: 'bag', kk: '[bæg]', zh: '袋子／靜電袋', reason: '正確！b-a-g 中的 a 夾在子音中間，發短母音 [æ]。', isCorrect: true },
+          { word: 'cake', kk: '[kek]', zh: '蛋糕', reason: '錯誤：字尾有不發音的 e，讓母音 a 發長母音 [e]。', isCorrect: false },
+          { word: 'name', kk: '[nem]', zh: '名字', reason: '錯誤：字尾有不發音的 e，讓母音 a 發長母音 [e]。', isCorrect: false },
+          { word: 'tape', kk: '[tep]', zh: '膠帶／晶圓貼膜', reason: '錯誤：字尾有不發音的 e，讓母音 a 發長母音 [e]。', isCorrect: false }
+        ],
+        extWord: {
+          word: 'pad',
+          kk: '[pæd]',
+          zh: '焊墊／晶片接點',
+          domain: 'fab',
+          sameRule: '短母音 a [æ]（子音 + a + 子音）',
+          tip: 'p（無聲紫）- a（母音紅）- d（有聲藍），中間單母音 a 張大嘴發短音 [æ]。',
+          sentenceEn: 'Check the gold wire on the bonding pad.',
+          sentenceZh: '檢查打線焊墊上的金線接合狀況。'
+        }
+      },
+      {
+        id: 'z1_2',
+        zone: 1,
+        ruleTag: '短母音 e [ɛ]',
+        prompt: '請選出母音發音與「bed」相同的單字：',
+        ruleExplanation: '短母音 e 口訣：嘴角微開一指寬念「欸欸欸」[ɛ]（如 bed, pen, test）。若是兩個母音 ee 或 ea 連在一起，則會念長母音 [i]。',
+        options: [
+          { word: 'pen', kk: '[pɛn]', zh: '原子筆', reason: '正確！p-e-n 中的單母音 e 發短母音 [ɛ]，與 bed 相同。', isCorrect: true },
+          { word: 'bee', kk: '[bi]', zh: '蜜蜂', reason: '錯誤：雙母音 ee 發長母音 [i]。', isCorrect: false },
+          { word: 'tea', kk: '[ti]', zh: '茶', reason: '錯誤：雙母音 ea 發長母音 [i]。', isCorrect: false },
+          { word: 'see', kk: '[si]', zh: '看見', reason: '錯誤：雙母音 ee 發長母音 [i]。', isCorrect: false }
+        ],
+        extWord: {
+          word: 'test',
+          kk: '[tɛst]',
+          zh: '測試（FT/CP 測試）',
+          domain: 'fab',
+          sameRule: '短母音 e [ɛ]（單母音 e 夾在子音間）',
+          tip: 't（無聲紫）- e（母音紅）- s-t（無聲紫），單母音 e 發短音 [ɛ]。',
+          sentenceEn: 'The IC chip passed the final electrical test.',
+          sentenceZh: '這顆 IC 晶片通過了最終電性測試。'
+        }
+      },
+      {
+        id: 'z1_3',
+        zone: 1,
+        ruleTag: '短母音 i [ɪ]',
+        prompt: '請選出母音 i 發音與其他三個「不同」的單字：',
+        ruleExplanation: 'pig、sit、big 的單母音 i 在字中都發短促輕快的 [ɪ]；而 bike 字尾有不發音的 e，讓母音 i 發長母音 [aɪ]。',
+        options: [
+          { word: 'pig', kk: '[pɪg]', zh: '豬', reason: '錯誤：單母音 i 發短母音 [ɪ]。', isCorrect: false },
+          { word: 'sit', kk: '[sɪt]', zh: '坐下', reason: '錯誤：單母音 i 發短母音 [ɪ]。', isCorrect: false },
+          { word: 'bike', kk: '[baɪk]', zh: '腳踏車', reason: '正確！字尾無聲 e 讓 i 發長母音 [aɪ]，與其他三個短母音不同。', isCorrect: true },
+          { word: 'big', kk: '[bɪg]', zh: '大的', reason: '錯誤：單母音 i 發短母音 [ɪ]。', isCorrect: false }
+        ],
+        extWord: {
+          word: 'chip',
+          kk: '[tʃɪp]',
+          zh: '晶片／洋芋片',
+          domain: 'fab',
+          sameRule: '短母音 i [ɪ]（單母音 i 在字中）',
+          tip: 'ch 念「去」[tʃ]，中間單母音 i 發短音 [ɪ]，字尾 p 輕聲爆破 [p]。',
+          sentenceEn: 'Handle the silicon chip carefully with tweezers.',
+          sentenceZh: '請用鑷子小心夾取這顆矽晶片。'
+        }
+      },
+      {
+        id: 'z1_4',
+        zone: 1,
+        ruleTag: '短母音 o [ɑ] 與硬軟音 c',
+        prompt: '請選出母音發音與「box」相同的單字：',
+        ruleExplanation: '短母音 o 口訣：張大圓嘴念「啊啊啊」[ɑ]（如 box, dog, hot, lot）。字尾有不發音 e 時，o 才會發長母音 [o]（如 nose, code）。',
+        options: [
+          { word: 'hot', kk: '[hɑt]', zh: '熱的／加急的', reason: '正確！h-o-t 中的單母音 o 發短母音 [ɑ]，與 box 相同。', isCorrect: true },
+          { word: 'nose', kk: '[noz]', zh: '鼻子', reason: '錯誤：字尾無聲 e 讓 o 發長母音 [o]。', isCorrect: false },
+          { word: 'home', kk: '[hom]', zh: '家', reason: '錯誤：字尾無聲 e 讓 o 發長母音 [o]。', isCorrect: false },
+          { word: 'rose', kk: '[roz]', zh: '玫瑰花', reason: '錯誤：字尾無聲 e 讓 o 發長母音 [o]。', isCorrect: false }
+        ],
+        extWord: {
+          word: 'lot',
+          kk: '[lɑt]',
+          zh: '生產批號（Lot ID）',
+          domain: 'fab',
+          sameRule: '短母音 o [ɑ]（子音 + o + 子音）',
+          tip: 'l（有聲藍）- o（母音紅）- t（無聲紫），單母音 o 張大圓嘴發 [ɑ]。',
+          sentenceEn: 'Please scan the barcode on this hot lot first.',
+          sentenceZh: '請優先掃描這批加急生產批號（Hot lot）上的條碼。'
+        }
+      },
+      {
+        id: 'z1_5',
+        zone: 1,
+        ruleTag: '短母音 u [ʌ] 與硬音 c [k]',
+        prompt: '請選出母音發音與「sun」相同的單字：',
+        ruleExplanation: '短母音 u 口訣：腹式短音念「呃呃呃」[ʌ]（如 sun, cup, bus）。字母 c 遇到 a、o、u 時發硬音 [k]；遇到 e、i、y 才變軟音 [s]。',
+        options: [
+          { word: 'bus', kk: '[bʌs]', zh: '公車／接駁車', reason: '正確！b-u-s 中的單母音 u 發短母音 [ʌ]，與 sun 相同。', isCorrect: true },
+          { word: 'cute', kk: '[kjut]', zh: '可愛的', reason: '錯誤：字尾無聲 e 讓 u 發長母音 [ju]。', isCorrect: false },
+          { word: 'use', kk: '[juz]', zh: '使用', reason: '錯誤：字尾無聲 e 讓 u 發長母音 [ju]。', isCorrect: false },
+          { word: 'tube', kk: '[tjub]', zh: '爐管／管子', reason: '錯誤：字尾無聲 e 讓 u 發長母音 [ju]。', isCorrect: false }
+        ],
+        extWord: {
+          word: 'cup',
+          kk: '[kʌp]',
+          zh: '杯子',
+          domain: 'daily',
+          sameRule: '短母音 u [ʌ] ＋ 硬音 c [k]',
+          tip: '字首 c 遇 u 發硬音 [k]，中間單母音 u 發短音 [ʌ]，字尾 p 發 [p]。',
+          sentenceEn: 'I drink a cup of hot coffee before my morning shift.',
+          sentenceZh: '我在早班開始前會喝一杯熱咖啡。'
+        }
+      },
+      {
+        id: 'z1_6',
+        zone: 1,
+        ruleTag: '硬軟音 c / g 規則',
+        prompt: '請選出字首 c 發「軟音 [s]」（像 sun）的單字：',
+        ruleExplanation: '安東尼英語硬軟音規則：字母 c 遇到 e、i、y 時會變軟發 [s]（如 city, cycle）；遇到 a、o、u 或其他子音時發硬音 [k]（如 cat, cup, code）。',
+        options: [
+          { word: 'city', kk: '[ˈsɪtɪ]', zh: '城市', reason: '正確！字首 c 後面接母音 i，軟化發 [s] 音！', isCorrect: true },
+          { word: 'cat', kk: '[kæt]', zh: '貓', reason: '錯誤：c 後面接 a，發硬音 [k]。', isCorrect: false },
+          { word: 'cup', kk: '[kʌp]', zh: '杯子', reason: '錯誤：c 後面接 u，發硬音 [k]。', isCorrect: false },
+          { word: 'cold', kk: '[kold]', zh: '冷的', reason: '錯誤：c 後面接 o，發硬音 [k]。', isCorrect: false }
+        ],
+        extWord: {
+          word: 'code',
+          kk: '[kod]',
+          zh: '代碼／機台警報碼',
+          domain: 'fab',
+          sameRule: '硬音 c [k]（c 遇 o 發硬音）＋ 長母音 o_e',
+          tip: 'c 遇到 o 發硬音 [k]，後面 o_e 發長母音 [o]，d 發有聲 [d]。',
+          sentenceEn: 'Write down the alarm error code in the shift log.',
+          sentenceZh: '把機台警報錯誤代碼記錄在交接日誌中。'
+        }
+      },
+
+      // ==================== 第二區（第 5～8 格）：雙母音與複合母音 ====================
+      {
+        id: 'z2_1',
+        zone: 2,
+        ruleTag: '雙母音 ai / ay [e]',
+        prompt: '請選出母音發音與「rain」相同的單字：',
+        ruleExplanation: '茱莉英語雙母音口訣：「ai / ay 念 a a a」[e]！ai 通常放在字中（如 rain, train），ay 通常放在字尾（如 day, play, tray），都發長母音 [e]。',
+        options: [
+          { word: 'day', kk: '[de]', zh: '白天／日子', reason: '正確！字尾 ay 發長母音 [e]，與 rain 完全相同。', isCorrect: true },
+          { word: 'hat', kk: '[hæt]', zh: '帽子', reason: '錯誤：單母音 a 發短母音 [æ]。', isCorrect: false },
+          { word: 'map', kk: '[mæp]', zh: '地圖', reason: '錯誤：單母音 a 發短母音 [æ]。', isCorrect: false },
+          { word: 'sad', kk: '[sæd]', zh: '傷心的', reason: '錯誤：單母音 a 發短母音 [æ]。', isCorrect: false }
+        ],
+        extWord: {
+          word: 'tray',
+          kk: '[tre]',
+          zh: 'IC 承載盤（Tray 盤）',
+          domain: 'fab',
+          sameRule: '字尾雙母音 ay 念長母音 [e]',
+          tip: 'tr 連讀 [tr] ＋ 字尾雙母音 ay 念長音 [e]（封裝廠擺放晶片的 JEDEC Tray）。',
+          sentenceEn: 'Place the tested chips neatly into the black tray.',
+          sentenceZh: '將測試完成的晶片整齊放入黑色承載盤中。'
+        }
+      },
+      {
+        id: 'z2_2',
+        zone: 2,
+        ruleTag: '雙母音 ee / ea [i]',
+        prompt: '請選出母音發音與「tree」相同的單字：',
+        ruleExplanation: '茱莉英語雙母音口訣：「ee / ea 念 e e e」[i]！兩個母音走在一起，前面母音大聲念字母本音 [i]，後面母音不發音（如 tree, tea, clean, reel）。',
+        options: [
+          { word: 'tea', kk: '[ti]', zh: '茶', reason: '正確！雙母音 ea 發長母音 [i]，與 tree 的 ee 相同。', isCorrect: true },
+          { word: 'ten', kk: '[tɛn]', zh: '數字十', reason: '錯誤：單母音 e 發短母音 [ɛ]。', isCorrect: false },
+          { word: 'red', kk: '[rɛd]', zh: '紅色的', reason: '錯誤：單母音 e 發短母音 [ɛ]。', isCorrect: false },
+          { word: 'leg', kk: '[lɛg]', zh: '腿', reason: '錯誤：單母音 e 發短母音 [ɛ]。', isCorrect: false }
+        ],
+        extWord: {
+          word: 'clean',
+          kk: '[klin]',
+          zh: '清潔／無塵潔淨',
+          domain: 'fab',
+          sameRule: '雙母音 ea 念長母音 [i]',
+          tip: 'cl 連讀 [kl] ＋ 雙母音 ea 念長音 [i] ＋ 字尾鼻音 n [n]。',
+          sentenceEn: 'Always keep your hands and tools clean inside the cleanroom.',
+          sentenceZh: '在無塵室內務必隨時保持雙手與工具清潔。'
+        }
+      },
+      {
+        id: 'z2_3',
+        zone: 2,
+        ruleTag: '雙母音 oa / ow [o]',
+        prompt: '請選出母音發音與「boat」相同的單字：',
+        ruleExplanation: '茱莉英語雙母音口訣：「oa / ow 念 o o o」[o]！oa 常出現在字中（如 boat, coat, load），ow 常出現在字尾（如 snow, flow），都念長母音 [o]。',
+        options: [
+          { word: 'coat', kk: '[kot]', zh: '外套／塗佈', reason: '正確！雙母音 oa 發長母音 [o]，與 boat 相同。', isCorrect: true },
+          { word: 'dog', kk: '[dɑg]', zh: '狗', reason: '錯誤：單母音 o 發短母音 [ɑ]。', isCorrect: false },
+          { word: 'fox', kk: '[fɑks]', zh: '狐狸', reason: '錯誤：單母音 o 發短母音 [ɑ]。', isCorrect: false },
+          { word: 'top', kk: '[tɑp]', zh: '頂端', reason: '錯誤：單母音 o 發短母音 [ɑ]。', isCorrect: false }
+        ],
+        extWord: {
+          word: 'load',
+          kk: '[lod]',
+          zh: '上料／載入',
+          domain: 'fab',
+          sameRule: '雙母音 oa 念長母音 [o]',
+          tip: 'l（有聲藍）- oa（雙母音紅念 [o]）- d（有聲藍）。',
+          sentenceEn: 'Load the wafer cassette onto the machine load port.',
+          sentenceZh: '將晶圓盒放上機台的上料埠（Load port）。'
+        }
+      },
+      {
+        id: 'z2_4',
+        zone: 2,
+        ruleTag: '雙母音 oi / oy [ɔɪ]',
+        prompt: '請選出母音發音與「boy」相同的單字：',
+        ruleExplanation: '雙母音口訣：「oi / oy 念歐依」[ɔɪ]！oi 多在字中（如 coin, point, void），oy 多在字尾（如 boy, toy），兩者發音完全一樣！',
+        options: [
+          { word: 'coin', kk: '[kɔɪn]', zh: '硬幣', reason: '正確！雙母音 oi 發 [ɔɪ]，與 boy 的 oy 相同。', isCorrect: true },
+          { word: 'book', kk: '[bʊk]', zh: '書本', reason: '錯誤：雙母音 oo 在 k 前發短音 [ʊ]。', isCorrect: false },
+          { word: 'box', kk: '[bɑks]', zh: '盒子', reason: '錯誤：單母音 o 發短母音 [ɑ]。', isCorrect: false },
+          { word: 'boat', kk: '[bot]', zh: '船', reason: '錯誤：雙母音 oa 發長母音 [o]。', isCorrect: false }
+        ],
+        extWord: {
+          word: 'point',
+          kk: '[pɔɪnt]',
+          zh: '重點／點數／基準點',
+          domain: 'daily',
+          sameRule: '雙母音 oi 念「歐依」[ɔɪ]',
+          tip: 'p（無聲紫）- oi（雙母音紅念 [ɔɪ]）- n（有聲藍）- t（無聲紫）。',
+          sentenceEn: 'That is a very good point; let us check the schedule.',
+          sentenceZh: '這是一個很好的重點，我們來確認一下時程表。'
+        }
+      },
+      {
+        id: 'z2_5',
+        zone: 2,
+        ruleTag: '雙母音 oo 長音 [u] vs 短音 [ʊ]',
+        prompt: '請選出 oo 發音與「moon」相同的單字：',
+        ruleExplanation: '雙母音 oo 口訣：oo 多數發長音「嗚」[u]（如 moon, food, zoo, tool）；但遇到字母 k 或 t 在後面時，常發短音「屋」[ʊ]（如 book, look, foot）。',
+        options: [
+          { word: 'zoo', kk: '[zu]', zh: '動物園', reason: '正確！z-oo 發長音「嗚」[u]，與 moon 相同。', isCorrect: true },
+          { word: 'book', kk: '[bʊk]', zh: '書本', reason: '錯誤：oo 在 k 前面發短音 [ʊ]。', isCorrect: false },
+          { word: 'look', kk: '[lʊk]', zh: '看', reason: '錯誤：oo 在 k 前面發短音 [ʊ]。', isCorrect: false },
+          { word: 'foot', kk: '[fʊt]', zh: '腳', reason: '錯誤：oo 在 t 前面發短音 [ʊ]。', isCorrect: false }
+        ],
+        extWord: {
+          word: 'tool',
+          kk: '[tul]',
+          zh: '生產機台／工具',
+          domain: 'fab',
+          sameRule: '雙母音 oo 發長音「嗚」[u]',
+          tip: 't（無聲紫）- oo（雙母音紅念長音 [u]）- l（字尾有聲藍念 [l]）。',
+          sentenceEn: 'Which bonding tool is running the urgent lot right now?',
+          sentenceZh: '目前是哪一台打線機台正在跑這批緊急貨？'
+        }
+      },
+      {
+        id: 'z2_6',
+        zone: 2,
+        ruleTag: '複合母音 ou / ow [aʊ] 與 au / aw [ɔ]',
+        prompt: '請選出母音發音與「house」相同的單字：',
+        ruleExplanation: '茱莉英語口訣：「ou / ow 念澳嗚」[aʊ]（像被捏到喊「啊嗚」，如 house, cow, down）；而 au / aw 則念「喔喔喔」[ɔ]（如 saw, auto）。',
+        options: [
+          { word: 'cow', kk: '[kaʊ]', zh: '乳牛', reason: '正確！c-ow 發「澳嗚」[aʊ]，與 house 的 ou 相同。', isCorrect: true },
+          { word: 'saw', kk: '[sɔ]', zh: '鋸子／看見', reason: '錯誤：雙母音 aw 念「喔喔喔」[ɔ]。', isCorrect: false },
+          { word: 'snow', kk: '[sno]', zh: '雪', reason: '錯誤：此處字尾 ow 念長母音 [o]。', isCorrect: false },
+          { word: 'cup', kk: '[kʌp]', zh: '杯子', reason: '錯誤：單母音 u 發短母音 [ʌ]。', isCorrect: false }
+        ],
+        extWord: {
+          word: 'down',
+          kk: '[daʊn]',
+          zh: '向下／機台當機（Down）',
+          domain: 'fab',
+          sameRule: '複合母音 ow 念「澳嗚」[aʊ]',
+          tip: 'd（有聲藍）- ow（母音紅念 [aʊ]）- n（有聲藍）。科技廠機台故障停機也稱為 Tool down。',
+          sentenceEn: 'Machine #3 is down; please call the engineer immediately.',
+          sentenceZh: '3 號機台當機了，請立即通知設備工程師。'
+        }
+      },
+
+      // ==================== 第三區（第 9～12 格）：長母音（Magic E） ====================
+      {
+        id: 'z3_1',
+        zone: 3,
+        ruleTag: '長母音 a_e（Magic E）',
+        prompt: '請選出母音 a 發長母音（如 cake）的單字：',
+        ruleExplanation: 'Magic E 魔法規則：當單字是「a + 子音 + 不發音的 e」結構時，字尾 e 自己不出聲，把力量傳給前面的 a，讓它直接念字母本音 [e]！',
+        options: [
+          { word: 'make', kk: '[mek]', zh: '製作', reason: '正確！m-a-k-e 字尾 e 不發音，a 發長母音 [e]。', isCorrect: true },
+          { word: 'cat', kk: '[kæt]', zh: '貓', reason: '錯誤：沒有字尾 e，發短母音 [æ]。', isCorrect: false },
+          { word: 'bag', kk: '[bæg]', zh: '袋子', reason: '錯誤：沒有字尾 e，發短母音 [æ]。', isCorrect: false },
+          { word: 'cap', kk: '[kæp]', zh: '帽子', reason: '錯誤：沒有字尾 e，發短母音 [æ]。', isCorrect: false }
+        ],
+        extWord: {
+          word: 'wafer',
+          kk: '[ˈwefɚ]',
+          zh: '晶圓',
+          domain: 'fab',
+          sameRule: '長母音 a [e]（開音節念字母本音）',
+          tip: 'wa-fer 分兩音節：第一音節開音節 a 發長母音 [e]，字尾 er 念捲舌 [ɚ]。',
+          sentenceEn: 'Each 12-inch silicon wafer holds hundreds of IC chips.',
+          sentenceZh: '每一片 12 吋矽晶圓上都包含數百顆 IC 晶片。'
+        }
+      },
+      {
+        id: 'z3_2',
+        zone: 3,
+        ruleTag: '長母音 i_e（Magic E）',
+        prompt: '請選出母音 i 發音與「kite」相同的單字：',
+        ruleExplanation: 'Magic E 魔法規則：「i + 子音 + 不發音的 e」結構，字尾 e 不發音，前面的 i 直接念字母本音 [aɪ]（口訣：i_e 念 i i i）。',
+        options: [
+          { word: 'five', kk: '[faɪv]', zh: '數字五', reason: '正確！f-i-v-e 字尾 e 不發音，i 發長母音 [aɪ]。', isCorrect: true },
+          { word: 'pig', kk: '[pɪg]', zh: '豬', reason: '錯誤：沒有字尾 e，發短母音 [ɪ]。', isCorrect: false },
+          { word: 'fish', kk: '[fɪʃ]', zh: '魚', reason: '錯誤：沒有字尾 e，發短母音 [ɪ]。', isCorrect: false },
+          { word: 'six', kk: '[sɪks]', zh: '數字六', reason: '錯誤：沒有字尾 e，發短母音 [ɪ]。', isCorrect: false }
+        ],
+        extWord: {
+          word: 'line',
+          kk: '[laɪn]',
+          zh: '生產線／排隊線',
+          domain: 'fab',
+          sameRule: '長母音 i_e [aɪ]（Magic E 規則）',
+          tip: 'l（有聲藍）- i（母音紅念 [aɪ]）- n（有聲藍）- e（不發音紅）。',
+          sentenceEn: 'The packaging production line runs 24 hours a day.',
+          sentenceZh: '這條封裝生產線每天 24 小時全天候運作。'
+        }
+      },
+      {
+        id: 'z3_3',
+        zone: 3,
+        ruleTag: '長母音 o_e（Magic E）',
+        prompt: '請選出母音 o 發音與「home」相同的單字：',
+        ruleExplanation: 'Magic E 魔法規則：「o + 子音 + 不發音的 e」結構，字尾 e 不發音，前面的 o 直接念字母本音 [o]（口訣：o_e 念 o o o）。',
+        options: [
+          { word: 'note', kk: '[not]', zh: '筆記／備註', reason: '正確！n-o-t-e 字尾 e 不發音，o 發長母音 [o]。', isCorrect: true },
+          { word: 'box', kk: '[bɑks]', zh: '盒子', reason: '錯誤：沒有字尾 e，發短母音 [ɑ]。', isCorrect: false },
+          { word: 'dog', kk: '[dɑg]', zh: '狗', reason: '錯誤：沒有字尾 e，發短母音 [ɑ]。', isCorrect: false },
+          { word: 'pot', kk: '[pɑt]', zh: '鍋子', reason: '錯誤：沒有字尾 e，發短母音 [ɑ]。', isCorrect: false }
+        ],
+        extWord: {
+          word: 'phone',
+          kk: '[fon]',
+          zh: '電話／手機',
+          domain: 'daily',
+          sameRule: '長母音 o_e [o] ＋ 雙子音 ph [f]',
+          tip: 'ph 合體發 [f]，中間 o_e 受 Magic E 影響發長母音 [o]，n 發 [n]。',
+          sentenceEn: 'Please put your mobile phone in the locker before entering.',
+          sentenceZh: '進入無塵室前，請先將手機放進置物櫃。'
+        }
+      },
+      {
+        id: 'z3_4',
+        zone: 3,
+        ruleTag: '長母音 u_e（Magic E）',
+        prompt: '請選出母音 u 發音與其他三個「不同」的單字：',
+        ruleExplanation: 'cute、use、cube 都是「u + 子音 + 無聲 e」結構，發長母音 [ju]；只有 cup 沒有字尾 e，發短母音 [ʌ]。',
+        options: [
+          { word: 'cute', kk: '[kjut]', zh: '可愛的', reason: '錯誤：u_e 結構發長母音 [ju]。', isCorrect: false },
+          { word: 'use', kk: '[juz]', zh: '使用', reason: '錯誤：u_e 結構發長母音 [ju]。', isCorrect: false },
+          { word: 'cup', kk: '[kʌp]', zh: '杯子', reason: '正確！沒有字尾 e，發短母音 [ʌ]，與其他三個長母音不同。', isCorrect: true },
+          { word: 'cube', kk: '[kjub]', zh: '立方體', reason: '錯誤：u_e 結構發長母音 [ju]。', isCorrect: false }
+        ],
+        extWord: {
+          word: 'tube',
+          kk: '[tjub]',
+          zh: '爐管／IC 包裝料管',
+          domain: 'fab',
+          sameRule: '長母音 u_e [ju]（Magic E 規則）',
+          tip: 't（無聲紫）- u（母音紅念 [ju]）- b（有聲藍）- e（不發音紅）。',
+          sentenceEn: 'Check the temperature inside the furnace tube.',
+          sentenceZh: '檢查高溫擴散爐管內部的溫度。'
+        }
+      },
+
+      // ==================== 第四區（第 13～16 格）：母音碰到 w 與 r ====================
+      {
+        id: 'z4_1',
+        zone: 4,
+        ruleTag: '母音 + r：ar [ɑr] vs or [ɔr]',
+        prompt: '請選出母音 + r 發音與「car」相同的單字：',
+        ruleExplanation: '母音碰到 R 規則：ar 張嘴捲舌念「啊兒」[ɑr]（如 car, star, park, part）；or 則圓唇捲舌念「喔兒」[ɔr]（如 fork, horse, port）。',
+        options: [
+          { word: 'star', kk: '[stɑr]', zh: '星星', reason: '正確！st-ar 中的 ar 發張嘴捲舌音 [ɑr]，與 car 相同。', isCorrect: true },
+          { word: 'fork', kk: '[fɔrk]', zh: '叉子', reason: '錯誤：or 發圓唇捲舌音 [ɔr]。', isCorrect: false },
+          { word: 'corn', kk: '[kɔrn]', zh: '玉米', reason: '錯誤：or 發圓唇捲舌音 [ɔr]。', isCorrect: false },
+          { word: 'horse', kk: '[hɔrs]', zh: '馬', reason: '錯誤：or 發圓唇捲舌音 [ɔr]。', isCorrect: false }
+        ],
+        extWord: {
+          word: 'part',
+          kk: '[pɑrt]',
+          zh: '機台零件（Spare parts）',
+          domain: 'fab',
+          sameRule: '母音 + r（ar 發捲舌音 [ɑr]）',
+          tip: 'p（無聲紫）- ar（母音紅＋r 念「啊兒」[ɑr]）- t（無聲紫）。',
+          sentenceEn: 'We need to order a replacement part for the dicing machine.',
+          sentenceZh: '我們需要為切割機訂購一個替換零件。'
+        }
+      },
+      {
+        id: 'z4_2',
+        zone: 4,
+        ruleTag: '母音 + r：or [ɔr]',
+        prompt: '請選出母音 + r 發音與「fork」相同的單字：',
+        ruleExplanation: 'fork 與 sport 的 or 都發圓唇捲舌音「喔兒」[ɔr]；park、farm、card 則是 ar，發張嘴捲舌音 [ɑr]。',
+        options: [
+          { word: 'sport', kk: '[spɔrt]', zh: '運動', reason: '正確！sp-or-t 中的 or 發圓唇捲舌音 [ɔr]，與 fork 相同。', isCorrect: true },
+          { word: 'park', kk: '[pɑrk]', zh: '公園', reason: '錯誤：ar 發張嘴捲舌音 [ɑr]。', isCorrect: false },
+          { word: 'farm', kk: '[fɑrm]', zh: '農場', reason: '錯誤：ar 發張嘴捲舌音 [ɑr]。', isCorrect: false },
+          { word: 'card', kk: '[kɑrd]', zh: '卡片', reason: '錯誤：ar 發張嘴捲舌音 [ɑr]。', isCorrect: false }
+        ],
+        extWord: {
+          word: 'port',
+          kk: '[pɔrt]',
+          zh: '裝卸埠（Load port）／港口',
+          domain: 'fab',
+          sameRule: '母音 + r（or 發捲舌音 [ɔr]）',
+          tip: 'p（無聲紫）- or（母音紅＋r 念「喔兒」[ɔr]）- t（無聲紫）。',
+          sentenceEn: 'Place the FOUP pod securely on Load Port A.',
+          sentenceZh: '將晶圓傳送盒穩固地放在 A 裝卸埠上。'
+        }
+      },
+      {
+        id: 'z4_3',
+        zone: 4,
+        ruleTag: '母音 + r：捲舌三兄弟 er / ir / ur [ɝ]',
+        prompt: '請選出母音 + r 發音與「bird」相同的單字：',
+        ruleExplanation: '安東尼與茱莉英語共同口訣：「er、ir、ur 捲舌三兄弟」，這三組在重音節中都念一模一樣的捲舌音 [ɝ]（像「餓」的捲舌音，如 bird, nurse, turn, work）！',
+        options: [
+          { word: 'nurse', kk: '[nɝs]', zh: '護理師', reason: '正確！n-ur-se 中的 ur 與 bird 的 ir 同屬捲舌三兄弟，發 [ɝ]。', isCorrect: true },
+          { word: 'car', kk: '[kɑr]', zh: '汽車', reason: '錯誤：ar 發張嘴捲舌音 [ɑr]。', isCorrect: false },
+          { word: 'door', kk: '[dɔr]', zh: '門', reason: '錯誤：oor 發圓唇捲舌音 [ɔr]。', isCorrect: false },
+          { word: 'star', kk: '[stɑr]', zh: '星星', reason: '錯誤：ar 發張嘴捲舌音 [ɑr]。', isCorrect: false }
+        ],
+        extWord: {
+          word: 'turn',
+          kk: '[tɝn]',
+          zh: '輪流／轉動／開啟（Turn on）',
+          domain: 'daily',
+          sameRule: '捲舌三兄弟 ur 發捲舌音 [ɝ]',
+          tip: 't（無聲紫）- ur（母音紅＋r 念捲舌 [ɝ]）- n（有聲藍）。',
+          sentenceEn: 'Please turn on the air conditioner when you get home.',
+          sentenceZh: '你回到家的時候請打開冷氣。'
+        }
+      },
+      {
+        id: 'z4_4',
+        zone: 4,
+        ruleTag: '母音碰到 w（aw [ɔ] / ew [ju] / ow [o]）',
+        prompt: '請選出「母音 + w」發音與「new」相同的單字：',
+        ruleExplanation: '母音碰到 w 時會產生固定組合音：ew 常發長音 [ju]/[u]（如 new, few, blew）；aw 發 [ɔ]（如 saw, draw）；ow 發 [o] 或 [aʊ]（如 snow, cow）。',
+        options: [
+          { word: 'few', kk: '[fju]', zh: '少數的／幾個', reason: '正確！f-ew 中的 ew 發長音 [ju]，與 new 相同。', isCorrect: true },
+          { word: 'saw', kk: '[sɔ]', zh: '看見／鋸子', reason: '錯誤：aw 念「喔喔喔」[ɔ]。', isCorrect: false },
+          { word: 'cow', kk: '[kaʊ]', zh: '乳牛', reason: '錯誤：ow 念「澳嗚」[aʊ]。', isCorrect: false },
+          { word: 'draw', kk: '[drɔ]', zh: '畫畫', reason: '錯誤：aw 念「喔喔喔」[ɔ]。', isCorrect: false }
+        ],
+        extWord: {
+          word: 'new',
+          kk: '[nju]',
+          zh: '新的',
+          domain: 'daily',
+          sameRule: '母音 + w（ew 發長音 [ju]/[u]）',
+          tip: 'n（有聲藍）- ew（母音紅＋w 念 [ju]）。',
+          sentenceEn: 'We have a new colleague joining our shift team today.',
+          sentenceZh: '我們今天有一位新同事加入我們的輪班團隊。'
+        }
+      },
+
+      // ==================== 第五區（第 17～20 格，含魔王戰）：雙子音與三子音 ====================
+      {
+        id: 'z5_1',
+        zone: 5,
+        ruleTag: '雙子音 sh [ʃ] vs ch [tʃ]',
+        prompt: '請選出字首雙子音發音與「ship」相同的單字：',
+        ruleExplanation: '茱莉英語雙子音口訣：「sh 念噓噓噓」[ʃ]（像叫人安靜的吹氣音，如 ship, sheep, shift）；「ch 念去去去」[tʃ]（有力氣的送氣音，如 chair, chip）。',
+        options: [
+          { word: 'sheep', kk: '[ʃip]', zh: '綿羊', reason: '正確！字首 sh 念「噓噓噓」[ʃ]，與 ship 完全相同。', isCorrect: true },
+          { word: 'chair', kk: '[tʃɛr]', zh: '椅子', reason: '錯誤：字首是 ch，念「去去去」[tʃ]。', isCorrect: false },
+          { word: 'cheese', kk: '[tʃiz]', zh: '起司', reason: '錯誤：字首是 ch，念「去去去」[tʃ]。', isCorrect: false },
+          { word: 'chick', kk: '[tʃɪk]', zh: '小雞', reason: '錯誤：字首是 ch，念「去去去」[tʃ]。', isCorrect: false }
+        ],
+        extWord: {
+          word: 'shift',
+          kk: '[ʃɪft]',
+          zh: '輪班／班別（日班／夜班）',
+          domain: 'fab',
+          sameRule: '雙子音 sh 念「噓噓噓」[ʃ]',
+          tip: 'sh（無聲雙子音念 [ʃ]）- i（短母音紅 [ɪ]）- f-t（無聲紫）。',
+          sentenceEn: 'The night shift will take over the line at 7:30 PM.',
+          sentenceZh: '夜班人員將在晚上七點半接手這條產線。'
+        }
+      },
+      {
+        id: 'z5_2',
+        zone: 5,
+        ruleTag: '雙子音 th（無聲 [θ] vs 有聲 [ð]）',
+        prompt: '請選出字首 th 發「無聲咬舌吹氣音」（如 three）的單字：',
+        ruleExplanation: '雙子音 th 規則：舌尖輕咬上下牙齒中間吹氣。一般名詞或數字（如 three, thank, thin）發「無聲 [θ]」（聲帶不震動）；指示詞（this, that, they）發「有聲 [ð]」。',
+        options: [
+          { word: 'thin', kk: '[θɪn]', zh: '薄的／瘦的', reason: '正確！th-i-n 發無聲咬舌吹氣音 [θ]，與 three 相同。', isCorrect: true },
+          { word: 'this', kk: '[ðɪs]', zh: '這個', reason: '錯誤：指示詞 th 發有聲 [ð]（聲帶會震動）。', isCorrect: false },
+          { word: 'that', kk: '[ðæt]', zh: '那個', reason: '錯誤：指示詞 th 發有聲 [ð]（聲帶會震動）。', isCorrect: false },
+          { word: 'they', kk: '[ðe]', zh: '他們', reason: '錯誤：代名詞 th 發有聲 [ð]（聲帶會震動）。', isCorrect: false }
+        ],
+        extWord: {
+          word: 'thank',
+          kk: '[θæŋk]',
+          zh: '感謝（Thank you）',
+          domain: 'daily',
+          sameRule: '雙子音 th 發無聲咬舌吹氣音 [θ]',
+          tip: 'th（無聲雙子音 [θ]）- a（短母音紅 [æ]）- n-k（鼻音＋無聲 [ŋk]）。',
+          sentenceEn: 'Thank you so much for helping me check the report.',
+          sentenceZh: '非常感謝你幫我核對這份報告。'
+        }
+      },
+      {
+        id: 'z5_3',
+        zone: 5,
+        ruleTag: '雙子音 ph [f] 與 wh [w]/[h]',
+        prompt: '請選出字首發音與「phone」相同的單字：',
+        ruleExplanation: '雙子音 ph 魔法變身：p 加上 h 合體時，不念 [p] 也不念 [h]，直接發上排牙齒輕咬下唇的 [f]（與字母 f 的發音完全相同，如 phone, photo）！',
+        options: [
+          { word: 'fish', kk: '[fɪʃ]', zh: '魚', reason: '正確！f-i-sh 的 f 發 [f]，與 phone 字首的 ph 發音完全相同！', isCorrect: true },
+          { word: 'pig', kk: '[pɪg]', zh: '豬', reason: '錯誤：單獨的 p 發雙唇爆破音 [p]。', isCorrect: false },
+          { word: 'pen', kk: '[pɛn]', zh: '原子筆', reason: '錯誤：單獨的 p 發雙唇爆破音 [p]。', isCorrect: false },
+          { word: 'hat', kk: '[hæt]', zh: '帽子', reason: '錯誤：單獨的 h 發哈氣音 [h]。', isCorrect: false }
+        ],
+        extWord: {
+          word: 'photo',
+          kk: '[ˈfoto]',
+          zh: '照片（AOI 檢測照片）',
+          domain: 'daily',
+          sameRule: '雙子音 ph 合體發 [f] 音',
+          tip: 'ph 合體發 [f]，後面兩個音節的 o 都念長母音 [o]。',
+          sentenceEn: 'Please take a photo of the defect on the screen.',
+          sentenceZh: '請拍一張螢幕上這個缺陷的照片。'
+        }
+      },
+      {
+        id: 'z5_4',
+        zone: 5,
+        ruleTag: '三子音 str [str]（含 S 濁化規則）',
+        prompt: '請選出字首含有「三子音 str」（如 street）的單字：',
+        ruleExplanation: '三子音 str 拼讀規則：s + t + r 三個子音快速連讀，且因為 t 跟在 s 後面不送氣，聽起來會有點像 [sdr]（如 street 街道、strong 強壯的、strip 導線架）。',
+        options: [
+          { word: 'strong', kk: '[strɔŋ]', zh: '強壯的／堅固的', reason: '正確！字首為三子音 str，與 street 相同。', isCorrect: true },
+          { word: 'star', kk: '[stɑr]', zh: '星星', reason: '錯誤：字首是雙子音 st，少了一個 r。', isCorrect: false },
+          { word: 'tree', kk: '[tri]', zh: '樹木', reason: '錯誤：字首是雙子音 tr，少了一個 s。', isCorrect: false },
+          { word: 'stop', kk: '[stɑp]', zh: '停止', reason: '錯誤：字首是雙子音 st，少了一個 r。', isCorrect: false }
+        ],
+        extWord: {
+          word: 'strip',
+          kk: '[strɪp]',
+          zh: '導線架條（Leadframe strip）',
+          domain: 'fab',
+          sameRule: '三子音 str 連讀 ＋ 短母音 i [ɪ]',
+          tip: 'str（三子音連讀）- i（短母音紅 [ɪ]）- p（無聲紫）。',
+          sentenceEn: 'Load the copper leadframe strip into the magazine.',
+          sentenceZh: '將銅質導線架條裝入料盒（Magazine）中。'
+        }
+      },
+      {
+        id: 'z5_5',
+        zone: 5,
+        ruleTag: '三子音 scr / spr / spl / thr 總決戰',
+        prompt: '請選出字首含有「三子音 scr」（如 scream）的單字：',
+        ruleExplanation: '三子音進階規則：scr（如 screen 螢幕、scrap 報廢）、spr（如 spring 春天）、spl（如 splash 飛濺）、thr（如 three 數字三）。學會把三個子音快速滑順連讀，就能輕鬆念出長單字！',
+        options: [
+          { word: 'scratch', kk: '[skrætʃ]', zh: '刮傷（表面缺陷）', reason: '正確！字首為三子音 scr，字尾 tch 念「去」[tʃ]。', isCorrect: true },
+          { word: 'spring', kk: '[sprɪŋ]', zh: '春天／彈簧', reason: '錯誤：字首是三子音 spr。', isCorrect: false },
+          { word: 'three', kk: '[θri]', zh: '數字三', reason: '錯誤：字首是三子音 thr。', isCorrect: false },
+          { word: 'splash', kk: '[splæʃ]', zh: '飛濺（藥水飛濺）', reason: '錯誤：字首是三子音 spl。', isCorrect: false }
+        ],
+        extWord: {
+          word: 'screen',
+          kk: '[skrin]',
+          zh: '機台螢幕／手機螢幕',
+          domain: 'fab',
+          sameRule: '三子音 scr 連讀 ＋ 雙母音 ee [i]',
+          tip: 'scr（三子音連讀）- ee（雙母音紅念 [i]）- n（有聲藍）。',
+          sentenceEn: 'Touch the start button on the machine screen.',
+          sentenceZh: '點擊機台螢幕上的啟動按鈕。'
+        }
+      }
+    ];
+
+    // 奇幻地圖區域與魔物設定
+    const REGION_INFO = {
+      0: { badge: '🏘️ 第 0 格：新手村廣場', desc: '勇者整理好裝備，準備踏上拯救公主的征途！' },
+      1: { badge: '1️⃣ 第一區（第 1～4 格）：個別字母短音森林', desc: '挑戰短母音 a, e, i, o, u 與硬軟音 c / g 的森林魔物！' },
+      2: { badge: '2️⃣ 第二區（第 5～8 格）：雙母音與複合母音溪谷', desc: '運用 ai/ay、ee/ea、oa/ow、oi/oy、oo 口訣渡過溪谷！' },
+      3: { badge: '3️⃣ 第三區（第 9～12 格）：Magic E 長母音神殿', desc: '識破字尾不發音的魔法 e，解開長母音封印！' },
+      4: { badge: '4️⃣ 第四區（第 13～16 格）：母音碰 w 與 r 荒原', desc: '掌握捲舌三兄弟 er/ir/ur 與 ar/or/ew，穿越試煉荒原！' },
+      5: { badge: '5️⃣ 第五區（第 17～20 格）：雙子音與三子音魔王城', desc: '最終決戰！用 sh/ch/th/ph 與三子音 str/scr 打敗黑暗魔王！' }
+    };
+
+    const MONSTERS_BY_ZONE = {
+      1: [{ name: '短母音史萊姆', emoji: '🟢' }, { name: '森林小蝙蝠', emoji: '🦇' }],
+      2: [{ name: '雙母音水精靈', emoji: '💧' }, { name: '溪谷巨鉗蟹', emoji: '🦀' }],
+      3: [{ name: '無聲 E 幽靈', emoji: '👻' }, { name: '神殿石像鬼', emoji: '🗿' }],
+      4: [{ name: '捲舌音沙蠍', emoji: '🦂' }, { name: '荒原骷髏兵', emoji: '💀' }],
+      5: [{ name: '三子音炎龍', emoji: '🐉' }, { name: '暗影守門騎士', emoji: '🖤' }]
+    };
+
+    // =========================================================================
+    // 4. 遊戲核心狀態 (Game State)
+    // =========================================================================
+    const GOAL_STEP = 20;
+    const HERO_MAX_HP = 3;
+    const BOSS_MAX_HP = 3;
+
+    let state = {
+      route: 'all',
+      step: 0,
+      hp: HERO_MAX_HP,
+      bossHp: BOSS_MAX_HP,
+      combo: 0,
+      defeatedCount: 0,
+      totalAnswered: 0,
+      totalCorrect: 0,
+      usedQuestionIds: [],
+      learnedExtWords: [],
+      currentQuestion: null,
+      currentMonster: null,
+      canAnswer: false
+    };
+
+    // =========================================================================
+    // 5. 標題畫面路線選單渲染
+    // =========================================================================
+    function renderRouteSelector() {
+      const grid = document.getElementById('routeSelectorGrid');
+      grid.innerHTML = ADVENTURE_ROUTES.map(r => {
+        const isSelected = state.route === r.id;
+        return `
+          <button type="button" onclick="selectRoute('${r.id}')"
+            class="p-4 rounded-2xl border-2 text-left transition cursor-pointer flex flex-col justify-between gap-2 ${
+              isSelected
+                ? 'bg-amber-500/20 border-amber-400 shadow-lg shadow-amber-500/10'
+                : 'bg-slate-950/70 border-slate-700 hover:border-slate-500'
+            }">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[11px] font-black px-2 py-0.5 rounded-full ${
+                  isSelected ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'
+                }">${r.badge}</span>
+              </div>
+              <div class="font-black text-sm sm:text-base ${isSelected ? 'text-amber-300' : 'text-white'}">
+                ${r.title}
+              </div>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">${r.desc}</p>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectRoute(routeId) {
+      state.route = routeId;
+      renderRouteSelector();
+    }
+
+    // =========================================================================
+    // 6. 開始冒險 & 更新 HUD 與 20 格分區地圖
+    // =========================================================================
+    function getZoneByStep(step) {
+      if (step <= 0) return 0;
+      if (step <= 4) return 1;
+      if (step <= 8) return 2;
+      if (step <= 12) return 3;
+      if (step <= 16) return 4;
+      return 5;
+    }
+
+    function startAdventure() {
+      initAudio();
+      state.step = 0;
+      state.hp = HERO_MAX_HP;
+      state.bossHp = BOSS_MAX_HP;
+      state.combo = 0;
+      state.defeatedCount = 0;
+      state.totalAnswered = 0;
+      state.totalCorrect = 0;
+      state.usedQuestionIds = [];
+      state.learnedExtWords = [];
+      state.currentQuestion = null;
+      state.currentMonster = null;
+      state.canAnswer = false;
+
+      const routeObj = ADVENTURE_ROUTES.find(r => r.id === state.route) || ADVENTURE_ROUTES[0];
+      document.getElementById('activeRouteName').textContent = routeObj.title.replace(/^[^\s]+\s/, '');
+
+      document.getElementById('titleScreen').classList.add('hidden');
+      document.getElementById('victoryScreen').classList.add('hidden');
+      document.getElementById('gameScreen').classList.remove('hidden');
+      document.getElementById('hudStatsBar').classList.remove('hidden');
+      document.getElementById('returnMenuBtn').classList.remove('hidden');
+
+      updateHudAndBoard();
+      // 點擊開始冒險後「立即自動擲骰」進入第一回合
+      triggerAutoDiceRoll();
+    }
+
+    function goBackToMenu() {
+      document.getElementById('gameScreen').classList.add('hidden');
+      document.getElementById('victoryScreen').classList.add('hidden');
+      document.getElementById('hudStatsBar').classList.add('hidden');
+      document.getElementById('returnMenuBtn').classList.add('hidden');
+      document.getElementById('titleScreen').classList.remove('hidden');
+    }
+
+    function updateHudAndBoard() {
+      // 勇者 3 顆愛心 HP
+      let hearts = '';
+      for (let i = 0; i < HERO_MAX_HP; i++) {
+        hearts += i < state.hp ? '❤️' : '🖤';
+      }
+      document.getElementById('hudHearts').textContent = hearts;
+      document.getElementById('hudStep').textContent = `${state.step} / ${GOAL_STEP} 格`;
+      document.getElementById('defeatedStat').textContent = state.defeatedCount;
+
+      // 連擊
+      const comboEl = document.getElementById('hudCombo');
+      if (state.combo >= 2) {
+        comboEl.classList.remove('hidden');
+        comboEl.classList.add('flex');
+        document.getElementById('hudComboText').textContent = `${state.combo} 連擊`;
+      } else {
+        comboEl.classList.add('hidden');
+        comboEl.classList.remove('flex');
+      }
+
+      // 分區標題
+      const zoneNum = getZoneByStep(state.step);
+      const info = REGION_INFO[zoneNum];
+      document.getElementById('zoneRuleBadge').textContent = state.step === 0
+        ? info.badge
+        : `目前第 ${state.step} 格｜${info.badge}`;
+      document.getElementById('zoneDescription').textContent = info.desc;
+
+      // 渲染 0 ~ 20 格地圖
+      const board = document.getElementById('boardCells');
+      const chestTiles = new Set([6, 12, 17]);
+      let html = '';
+
+      for (let i = 0; i <= GOAL_STEP; i++) {
+        const isCurrent = i === state.step;
+        const isPassed = i < state.step;
+        const isCastle = i === GOAL_STEP;
+        const isChest = chestTiles.has(i);
+
+        let style = 'bg-slate-900 border-slate-700 text-slate-400';
+        if (isCurrent) {
+          style = 'bg-amber-400 border-white text-slate-950 ring-2 ring-amber-300 scale-105 shadow-lg z-10';
+        } else if (isCastle) {
+          style = 'bg-rose-950 border-rose-500 text-rose-200';
+        } else if (isPassed) {
+          style = 'bg-emerald-950/80 border-emerald-600/60 text-emerald-300';
+        } else if (isChest) {
+          style = 'bg-indigo-950/80 border-indigo-500/50 text-indigo-300';
+        }
+
+        let symbol = i;
+        if (isCurrent) symbol = '🛡️';
+        else if (i === 0) symbol = '🏘️';
+        else if (isCastle) symbol = '🏰';
+        else if (isChest && !isPassed) symbol = '🎁';
+        else if (isPassed) symbol = '✓';
+
+        html += `
+          <div class="h-10 sm:h-11 rounded-xl border flex flex-col items-center justify-center font-black transition-all duration-300 select-none ${style}">
+            <span class="text-sm sm:text-base leading-none">${symbol}</span>
+            <span class="text-[9px] opacity-75 leading-none mt-0.5">${i}</span>
+          </div>
+        `;
+      }
+      board.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 7. 全自動擲骰 (1~6 點) 與勇者逐格移動
+    // =========================================================================
+    const DICE_FACE_ANGLES = {
+      1: 'rotateX(0deg) rotateY(0deg)',
+      2: 'rotateX(0deg) rotateY(-90deg)',
+      3: 'rotateX(-90deg) rotateY(0deg)',
+      4: 'rotateX(90deg) rotateY(0deg)',
+      5: 'rotateX(0deg) rotateY(90deg)',
+      6: 'rotateX(0deg) rotateY(180deg)'
+    };
+
+    function triggerAutoDiceRoll() {
+      document.getElementById('battlePanel').classList.add('hidden');
+      document.getElementById('postAnswerAnalysisSection').classList.add('hidden');
+      document.getElementById('campHealPanel').classList.add('hidden');
+      document.getElementById('chestHealBanner').classList.add('hidden');
+      document.getElementById('diceRollPanel').classList.remove('hidden');
+
+      const cube = document.getElementById('diceCube');
+      const badge = document.getElementById('diceBadgeText');
+      const status = document.getElementById('diceStatusText');
+
+      cube.classList.add('dice-rolling');
+      badge.textContent = '🎲 系統自動擲骰中...';
+      status.textContent = '命運的 3D 骰子正在自動滾動，決定勇者前進的步數...';
+
+      // 自動擲出 1~4 點（確保玩家能夠循序體驗到五大自然發音規則分區）
+      const diceValue = Math.floor(Math.random() * 4) + 1;
+
+      let ticks = 0;
+      const rollTimer = setInterval(() => {
+        playSoundFx('dice');
+        ticks++;
+        if (ticks >= 9) {
+          clearInterval(rollTimer);
+          cube.classList.remove('dice-rolling');
+          cube.style.transform = DICE_FACE_ANGLES[diceValue];
+
+          const targetStep = Math.min(GOAL_STEP, state.step + diceValue);
+          const actualSteps = targetStep - state.step;
+
+          badge.textContent = `🎲 自動擲出 ${diceValue} 點！`;
+          status.innerHTML = `系統自動擲出了 <span class="text-amber-400 font-black text-lg">${diceValue} 點</span>！勇者向前移動 <span class="text-emerald-400 font-black">${actualSteps} 格</span>...`;
+
+          animateHeroWalking(targetStep);
+        }
+      }, 85);
+    }
+
+    function animateHeroWalking(targetStep) {
+      const walkTimer = setInterval(() => {
+        if (state.step < targetStep) {
+          state.step++;
+          playSoundFx('step');
+          updateHudAndBoard();
+        } else {
+          clearInterval(walkTimer);
+
+          // 檢查是否踩到補給寶箱格 (第 6, 12, 17 格)
+          const isChestTile = [6, 12, 17].includes(state.step);
+          if (isChestTile && state.hp < HERO_MAX_HP) {
+            state.hp = Math.min(HERO_MAX_HP, state.hp + 1);
+            playSoundFx('heal');
+            updateHudAndBoard();
+            document.getElementById('chestHealBanner').classList.remove('hidden');
+          }
+
+          setTimeout(() => {
+            startMonsterEncounter();
+          }, isChestTile ? 1100 : 520);
+        }
+      }, 300);
+    }
+
+    // =========================================================================
+    // 8. 遭遇魔物 / 黑暗魔王，抽取「1 題」純淨英文題目
+    // =========================================================================
+    function pickQuestionForCurrentZone() {
+      let targetZone = getZoneByStep(state.step);
+      if (state.route !== 'all') {
+        targetZone = parseInt(state.route.replace('zone', ''), 10) || 1;
+      }
+
+      let pool = PHONICS_QUESTIONS.filter(q => q.zone === targetZone);
+      if (pool.length === 0) pool = PHONICS_QUESTIONS;
+
+      let unused = pool.filter(q => !state.usedQuestionIds.includes(q.id));
+      if (unused.length === 0) {
+        // 若該分區題目都出過，允許從全題庫未出過題目補充，或重置該區
+        const globalUnused = PHONICS_QUESTIONS.filter(q => !state.usedQuestionIds.includes(q.id));
+        unused = globalUnused.length > 0 ? globalUnused : pool;
+      }
+
+      const chosen = unused[Math.floor(Math.random() * unused.length)];
+      state.usedQuestionIds.push(chosen.id);
+
+      // 隨機洗牌 A, B, C, D 選項順序
+      const shuffledOptions = [...chosen.options].sort(() => Math.random() - 0.5);
+      return {
+        ...chosen,
+        options: shuffledOptions
+      };
+    }
+
+    function startMonsterEncounter() {
+      state.canAnswer = true;
+      const isBoss = state.step >= GOAL_STEP;
+      const q = pickQuestionForCurrentZone();
+      state.currentQuestion = q;
+
+      if (isBoss) {
+        state.currentMonster = { name: '黑暗魔王', emoji: '👿', isBoss: true };
+        document.getElementById('bossHpContainer').classList.remove('hidden');
+        updateBossHpUI();
+      } else {
+        document.getElementById('bossHpContainer').classList.add('hidden');
+        const zoneIdx = getZoneByStep(state.step) || 1;
+        const mList = MONSTERS_BY_ZONE[zoneIdx] || MONSTERS_BY_ZONE[1];
+        const m = mList[Math.floor(Math.random() * mList.length)];
+        state.currentMonster = { ...m, isBoss: false };
+      }
+
+      document.getElementById('monsterSprite').textContent = state.currentMonster.emoji;
+      document.getElementById('monsterNameBadge').textContent = state.currentMonster.name;
+      document.getElementById('roundIndicator').textContent = isBoss
+        ? `魔王城最終決戰`
+        : `第 ${state.totalAnswered + 1} 題`;
+
+      document.getElementById('noHintNotice').classList.remove('hidden');
+      document.getElementById('questionPromptText').textContent = q.prompt;
+
+      // 【鐵則】作答前：A, B, C, D 按鈕只能顯示純英文單字，零註解、零翻譯、零色彩標記
+      const container = document.getElementById('optionsContainer');
+      const letters = ['A', 'B', 'C', 'D'];
+      container.innerHTML = q.options.map((opt, idx) => `
+        <button type="button" id="optBtn_${idx}" onclick="onSelectOption(${idx})"
+          class="group flex items-center gap-3.5 p-4 rounded-2xl bg-slate-800/95 hover:bg-slate-700 border-2 border-slate-600 hover:border-amber-400 text-left transition transform hover:-translate-y-0.5 active:scale-98 cursor-pointer">
+          <span class="w-9 h-9 rounded-xl bg-slate-950 group-hover:bg-amber-400 group-hover:text-slate-950 border border-slate-600 flex items-center justify-center font-en font-black text-amber-400 transition shrink-0">
+            ${letters[idx]}
+          </span>
+          <span class="font-en text-2xl sm:text-3xl font-bold text-white tracking-wide">
+            ${opt.word}
+          </span>
+        </button>
+      `).join('');
+
+      document.getElementById('diceRollPanel').classList.add('hidden');
+      document.getElementById('postAnswerAnalysisSection').classList.add('hidden');
+      document.getElementById('battlePanel').classList.remove('hidden');
+    }
+
+    function updateBossHpUI() {
+      let hearts = '';
+      for (let i = 0; i < BOSS_MAX_HP; i++) {
+        hearts += i < state.bossHp ? '❤️' : '🖤';
+      }
+      document.getElementById('bossHpText').textContent = `魔王生命值：${hearts} (${state.bossHp} / ${BOSS_MAX_HP})`;
+      const pct = Math.max(0, (state.bossHp / BOSS_MAX_HP) * 100);
+      document.getElementById('bossHpFill').style.width = `${pct}%`;
+    }
+
+    // =========================================================================
+    // 9. 處理玩家作答 & 展開「整題完整解析雙欄區塊」
+    // =========================================================================
+    function onSelectOption(selectedIdx) {
+      if (!state.canAnswer) return;
+      state.canAnswer = false;
+
+      const q = state.currentQuestion;
+      const chosen = q.options[selectedIdx];
+      const isCorrect = chosen.isCorrect;
+      state.totalAnswered++;
+
+      // 收錄本題延伸單字到戰利品複習清單（避免重複）
+      if (!state.learnedExtWords.some(item => item.word === q.extWord.word)) {
+        state.learnedExtWords.push({
+          ...q.extWord,
+          ruleTag: q.ruleTag
+        });
+      }
+
+      // 鎖定選項按鈕並標示對錯顏色
+      q.options.forEach((opt, idx) => {
+        const btn = document.getElementById(`optBtn_${idx}`);
+        btn.disabled = true;
+        btn.classList.remove('hover:bg-slate-700', 'hover:border-amber-400', 'hover:-translate-y-0.5', 'cursor-pointer');
+
+        if (opt.isCorrect) {
+          btn.classList.remove('bg-slate-800/95', 'border-slate-600');
+          btn.classList.add('bg-emerald-600/30', 'border-emerald-400', 'ring-2', 'ring-emerald-400/50');
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.classList.remove('bg-slate-800/95', 'border-slate-600');
+          btn.classList.add('bg-rose-600/30', 'border-rose-400');
+        } else {
+          btn.classList.add('opacity-55');
+        }
+      });
+
+      document.getElementById('noHintNotice').classList.add('hidden');
+
+      // 播放戰鬥攻擊動畫與音效
+      const heroSprite = document.getElementById('heroSprite');
+      const monsterSprite = document.getElementById('monsterSprite');
+      const monsterPop = document.getElementById('monsterPopText');
+      const heroPop = document.getElementById('heroPopText');
+
+      if (isCorrect) {
+        playSoundFx('hit');
+        state.totalCorrect++;
+        state.combo++;
+
+        heroSprite.classList.remove('animate-slash');
+        void heroSprite.offsetWidth;
+        heroSprite.classList.add('animate-slash');
+
+        monsterSprite.classList.remove('animate-hit');
+        void monsterSprite.offsetWidth;
+        monsterSprite.classList.add('animate-hit');
+
+        monsterPop.textContent = state.combo >= 2 ? `⚡ ${state.combo}連擊暴擊!` : '⚔️ 命中 -1 HP!';
+        monsterPop.classList.remove('hidden', 'animate-pop');
+        void monsterPop.offsetWidth;
+        monsterPop.classList.add('animate-pop');
+
+        if (state.currentMonster.isBoss) {
+          state.bossHp = Math.max(0, state.bossHp - 1);
+          updateBossHpUI();
+          if (state.bossHp === 0) state.defeatedCount++;
+        } else {
+          state.defeatedCount++;
+        }
+      } else {
+        playSoundFx('hurt');
+        state.combo = 0;
+        state.hp = Math.max(0, state.hp - 1);
+
+        heroPop.textContent = '-1 ❤️';
+        heroPop.classList.remove('hidden', 'animate-pop');
+        void heroPop.offsetWidth;
+        heroPop.classList.add('animate-pop');
+      }
+
+      updateHudAndBoard();
+      renderDualColumnAnalysis(isCorrect, selectedIdx);
+    }
+
+    function renderDualColumnAnalysis(isCorrect, selectedIdx) {
+      const q = state.currentQuestion;
+      const section = document.getElementById('postAnswerAnalysisSection');
+      const banner = document.getElementById('battleResultBanner');
+      const emoji = document.getElementById('resultEmoji');
+      const headline = document.getElementById('resultHeadline');
+      const subline = document.getElementById('resultSubline');
+      const nextBtn = document.getElementById('nextTurnActionBtn');
+
+      if (isCorrect) {
+        banner.className = 'rounded-2xl p-4 border-2 border-emerald-400 bg-emerald-950/85 text-emerald-100 flex items-center gap-3';
+        emoji.textContent = '🎉';
+        if (state.currentMonster.isBoss && state.bossHp === 0) {
+          headline.textContent = '致命一擊！黑暗魔王的 3 滴生命值全數歸零！';
+          subline.textContent = '閱讀完下方雙欄解析與延伸單字卡後，即可前往王座拯救公主！';
+        } else if (state.currentMonster.isBoss) {
+          headline.textContent = `漂亮一擊！成功削減黑暗魔王 1 滴生命值（剩餘 ${state.bossHp}/3）！`;
+          subline.textContent = '查看下方雙欄解析與延伸實用單字，準備發動下一波攻勢！';
+        } else {
+          headline.textContent = `答對了！勇者成功擊退「${state.currentMonster.name}」！`;
+          subline.textContent = '左側為「整題自然發音解析」，右側為「封裝科技廠／日常生活延伸單字卡」：';
+        }
+      } else {
+        banner.className = 'rounded-2xl p-4 border-2 border-rose-400 bg-rose-950/85 text-rose-100 flex items-center gap-3';
+        emoji.textContent = '💥';
+        headline.textContent = `哎呀答錯了！受到「${state.currentMonster.name}」反擊（-1 ❤️）`;
+        subline.textContent = '別氣餒！仔細閱讀下方雙欄發音拆解與延伸單字，下次一定能答對！';
+      }
+
+      // 1. 填入左側主欄：【整題自然發音解析】
+      document.getElementById('analysisRuleCategoryTag').textContent = q.ruleTag;
+      document.getElementById('analysisRuleText').textContent = q.ruleExplanation;
+
+      const optGrid = document.getElementById('analysisOptionsGrid');
+      const letters = ['A', 'B', 'C', 'D'];
+      optGrid.innerHTML = q.options.map((opt, idx) => {
+        const isAns = opt.isCorrect;
+        const isWrongPick = idx === selectedIdx && !isCorrect;
+
+        let cardBorder = 'border-amber-300 bg-white/95';
+        let badge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">選項 ${letters[idx]}</span>`;
+
+        if (isAns) {
+          cardBorder = 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-400/40';
+          badge = `<span class="text-[11px] font-black px-2 py-0.5 rounded-full bg-emerald-600 text-white">✅ 正確 (${letters[idx]})</span>`;
+        } else if (isWrongPick) {
+          cardBorder = 'border-rose-400 bg-rose-50';
+          badge = `<span class="text-[11px] font-black px-2 py-0.5 rounded-full bg-rose-600 text-white">❌ 你的選擇 (${letters[idx]})</span>`;
+        }
+
+        return `
+          <div class="p-3 rounded-2xl border-2 ${cardBorder} flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-center justify-between gap-1 mb-1.5">
+                ${badge}
+                <div class="flex items-center gap-1">
+                  <button type="button" onclick="speakText('${opt.word}', 1.0, this)"
+                    class="px-2 py-0.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[10px] font-black transition active:scale-95 cursor-pointer">
+                    🔊 正常
+                  </button>
+                  <button type="button" onclick="speakText('${opt.word}', 0.65, this)"
+                    class="px-2 py-0.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[10px] font-black transition active:scale-95 cursor-pointer">
+                    🐢 慢速
+                  </button>
+                </div>
+              </div>
+              <div class="flex items-baseline gap-1.5 flex-wrap">
+                <span class="font-en text-xl font-black tracking-wide">${colorizePhonics(opt.word)}</span>
+                <span class="font-kk text-xs font-bold text-indigo-700">${opt.kk}</span>
+                <span class="text-xs font-black text-slate-900">${opt.zh}</span>
+              </div>
+            </div>
+            <div class="text-[11px] text-slate-700 bg-amber-100/75 px-2.5 py-1.5 rounded-lg leading-snug font-medium">
+              ${opt.reason}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 2. 填入右側並排欄：【延伸實用單字卡（封裝科技廠 / 日常生活）】
+      const ext = q.extWord;
+      const domainBadge = document.getElementById('extDomainBadge');
+      if (ext.domain === 'fab') {
+        domainBadge.className = 'text-xs font-black px-3 py-1 rounded-full bg-sky-700 text-white shadow-xs';
+        domainBadge.textContent = '🏭 封裝科技廠常用';
+      } else {
+        domainBadge.className = 'text-xs font-black px-3 py-1 rounded-full bg-purple-700 text-white shadow-xs';
+        domainBadge.textContent = '💬 生活日常對話常用';
+      }
+
+      document.getElementById('extSameRuleLabel').textContent = ext.sameRule;
+      document.getElementById('extWordColored').innerHTML = colorizePhonics(ext.word);
+      document.getElementById('extWordKK').textContent = ext.kk;
+      document.getElementById('extWordZh').textContent = ext.zh;
+      document.getElementById('extPhoneticTip').textContent = ext.tip;
+      document.getElementById('extSentenceEn').textContent = ext.sentenceEn;
+      document.getElementById('extSentenceZh').textContent = ext.sentenceZh;
+
+      document.getElementById('extSpeakNormalBtn').onclick = function () {
+        speakText(ext.word, 1.0, this);
+      };
+      document.getElementById('extSpeakSlowBtn').onclick = function () {
+        speakText(ext.word, 0.65, this);
+      };
+      document.getElementById('extSpeakSentenceBtn').onclick = function () {
+        speakText(ext.sentenceEn, 0.95, this);
+      };
+
+      // 3. 設定底部繼續按鈕文字
+      if (state.hp <= 0) {
+        nextBtn.textContent = '⛺ 勇者愛心歸零（前往營地補血）';
+      } else if (state.currentMonster.isBoss && state.bossHp === 0) {
+        nextBtn.textContent = '👸 前往王座拯救公主！';
+      } else if (state.currentMonster.isBoss && state.bossHp > 0) {
+        nextBtn.textContent = '⚔️ 繼續攻擊黑暗魔王！';
+      } else {
+        nextBtn.textContent = '🎲 繼續冒險（自動擲骰前進）';
+      }
+
+      section.classList.remove('hidden');
+      setTimeout(() => {
+        section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 100);
+    }
+
+    function proceedNextStep() {
+      // 1. 檢查勇者 HP 是否歸零
+      if (state.hp <= 0) {
+        document.getElementById('battlePanel').classList.add('hidden');
+        document.getElementById('campCurrentStep').textContent = state.step;
+        document.getElementById('campHealPanel').classList.remove('hidden');
+        return;
+      }
+
+      // 2. 檢查是否已打倒黑暗魔王
+      if (state.currentMonster && state.currentMonster.isBoss && state.bossHp === 0) {
+        showVictoryScreen();
+        return;
+      }
+
+      // 3. 若已抵達第 20 格魔王城且魔王還有生命值，繼續進入下一回合魔王戰
+      if (state.step >= GOAL_STEP && state.bossHp > 0) {
+        startMonsterEncounter();
+        return;
+      }
+
+      // 4. 否則進入下一回合並「全自動擲骰前進」
+      triggerAutoDiceRoll();
+    }
+
+    function healAtCamp() {
+      playSoundFx('heal');
+      state.hp = HERO_MAX_HP;
+      updateHudAndBoard();
+      document.getElementById('campHealPanel').classList.add('hidden');
+
+      if (state.step >= GOAL_STEP && state.bossHp > 0) {
+        startMonsterEncounter();
+      } else {
+        triggerAutoDiceRoll();
+      }
+    }
+
+    // =========================================================================
+    // 10. 通關拯救公主勝利畫面 & 本次冒險發音規則與單字總複習清單
+    // =========================================================================
+    function showVictoryScreen() {
+      playSoundFx('victory');
+      document.getElementById('gameScreen').classList.add('hidden');
+      document.getElementById('victoryScreen').classList.remove('hidden');
+
+      const acc = state.totalAnswered > 0
+        ? Math.round((state.totalCorrect / state.totalAnswered) * 100)
+        : 100;
+
+      document.getElementById('vicCorrectCount').textContent = `${state.totalCorrect} / ${state.totalAnswered}`;
+      document.getElementById('vicAccuracy').textContent = `${acc}%`;
+      document.getElementById('vicVocabCount').textContent = `${state.learnedExtWords.length} 字`;
+
+      // 渲染總複習清單
+      const reviewGrid = document.getElementById('victoryReviewGrid');
+      reviewGrid.innerHTML = state.learnedExtWords.map(item => {
+        const tag = item.domain === 'fab'
+          ? `<span class="text-[11px] font-black px-2 py-0.5 rounded-full bg-sky-600 text-white">🏭 封裝科技廠</span>`
+          : `<span class="text-[11px] font-black px-2 py-0.5 rounded-full bg-purple-600 text-white">💬 生活日常</span>`;
+
+        return `
+          <div class="bg-white/95 rounded-2xl p-4 border-2 border-amber-300 flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  ${tag}
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900">${item.ruleTag}</span>
+                </div>
+                <button type="button" onclick="speakText('${item.word}', 0.85, this)"
+                  class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-black transition active:scale-95 cursor-pointer">
+                  🔊 聽發音
+                </button>
+              </div>
+              <div class="flex items-baseline gap-2 flex-wrap">
+                <span class="font-en text-2xl font-black">${colorizePhonics(item.word)}</span>
+                <span class="font-kk text-xs font-bold text-indigo-700">${item.kk}</span>
+                <span class="text-sm font-black text-slate-900">${item.zh}</span>
+              </div>
+            </div>
+            <div class="text-xs text-slate-600 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+              <div class="font-en font-bold text-slate-800">${item.sentenceEn}</div>
+              <div class="mt-0.5">${item.sentenceZh}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      launchVictoryConfetti();
+    }
+
+    function launchVictoryConfetti() {
+      const colors = ['#fbbf24', '#34d399', '#38bdf8', '#f472b6', '#a78bfa'];
+      for (let i = 0; i < 55; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti rounded-sm';
+        c.style.left = `${Math.random() * 100}vw`;
+        c.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        c.style.animationDuration = `${2.2 + Math.random() * 2}s`;
+        c.style.animationDelay = `${Math.random() * 0.5}s`;
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 4800);
+      }
+    }
+
+    // 初始化
+    window.addEventListener('DOMContentLoaded', () => {
+      renderRouteSelector();
+    });
+  </script>
+</body>
+</html>
